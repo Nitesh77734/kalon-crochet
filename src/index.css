@@ -1,21 +1,59 @@
 @import "tailwindcss";
 
-@theme {
-  --color-alabaster: #FBF8F3;
-  --color-oat: #F2EAE0;
-  --color-sand: #E8DEC8;
-  --color-ivory: #FFFEFC;
-  --color-espresso: #1F1A17;
-  --color-cocoa: #3A302A;
-  --color-taupe: #665C54;
-  --color-sage: #5D6E59;
-  --color-terracotta: #B85D3B;
-  --color-clay: #944428;
-  --color-brass: #C8A882;
-  --color-linen: #DFD5C6;
+:root {
+  /* Core Warm Boutique Tokens */
+  --bg-canvas: #FAF6F0;
+  --bg-card: #FFFDF9;
+  --bg-subtle: #F3ECE2;
 
-  --font-heading: "Cormorant Garamond", Georgia, serif;
+  /* Brand Accent Palette */
+  --brand-terracotta: #D96B43;
+  --brand-sage: #5F7A61;
+  --brand-ochre: #E3A83B;
+  --brand-rose: #C97B84;
+
+  /* Typography & Borders */
+  --text-primary: #231B17;
+  --text-muted: #6B5B53;
+  --border-warm: #E8DDD0;
+
+  /* Warm-Tinted Elevation */
+  --shadow-warm: 0 8px 30px -12px rgba(35, 27, 23, 0.08);
+  --shadow-warm-lg: 0 22px 48px -18px rgba(35, 27, 23, 0.14);
+}
+
+@theme {
+  /* Semantic Boutique Theme Map */
+  --color-canvas: var(--bg-canvas);
+  --color-card: var(--bg-card);
+  --color-subtle: var(--bg-subtle);
+  --color-ochre: var(--brand-ochre);
+  --color-rose: var(--brand-rose);
+  --color-ink: var(--text-primary);
+  --color-muted: var(--text-muted);
+  --color-warm-border: var(--border-warm);
+
+  /* Existing Token Aliases (keeps entire store cohesive) */
+  --color-alabaster: var(--bg-canvas);
+  --color-oat: var(--bg-subtle);
+  --color-sand: #EDE3D5;
+  --color-ivory: var(--bg-card);
+  --color-espresso: var(--text-primary);
+  --color-cocoa: #3E312B;
+  --color-taupe: var(--text-muted);
+  --color-sage: var(--brand-sage);
+  --color-terracotta: var(--brand-terracotta);
+  --color-clay: #B5502C;
+  --color-brass: var(--brand-ochre);
+  --color-linen: var(--border-warm);
+
+  /* Editorial Typography */
+  --font-heading: "Fraunces", Georgia, serif;
   --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  /* Warm Shadows */
+  --shadow-warm: 0 8px 30px -12px rgba(35, 27, 23, 0.08);
+  --shadow-warm-lg: 0 22px 48px -18px rgba(35, 27, 23, 0.14);
 }
 
 * {
@@ -30,8 +68,8 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--color-alabaster);
-  color: var(--color-espresso);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
   font-family: var(--font-body);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
@@ -46,6 +84,30 @@ img {
   -webkit-user-drag: none;
 }
 
+/* Tabular figures for crisp prices & totals */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Warm-tinted card elevation helpers */
+.shadow-warm {
+  box-shadow: var(--shadow-warm);
+}
+
+.shadow-warm-lg {
+  box-shadow: var(--shadow-warm-lg);
+}
+
+/* Soft editorial hero gradient mesh */
+.hero-mesh {
+  background:
+    radial-gradient(at 10% 18%, rgba(217, 107, 67, 0.14) 0px, transparent 52%),
+    radial-gradient(at 88% 12%, rgba(95, 122, 97, 0.14) 0px, transparent 48%),
+    radial-gradient(at 64% 92%, rgba(227, 168, 59, 0.12) 0px, transparent 46%),
+    radial-gradient(at 22% 86%, rgba(201, 123, 132, 0.1) 0px, transparent 45%),
+    var(--bg-card);
+}
+
 /* Custom subtle scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -53,16 +115,16 @@ img {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-alabaster);
+  background: var(--bg-canvas);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-linen);
+  background: var(--border-warm);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-brass);
+  background: var(--brand-ochre);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -76,63 +138,63 @@ img {
 /* Subtle tactile paper / linen grain */
 .linen-texture {
   background-image:
-    radial-gradient(rgba(31, 26, 23, 0.03) 1px, transparent 0),
-    radial-gradient(rgba(184, 93, 59, 0.025) 1px, transparent 0);
+    radial-gradient(rgba(35, 27, 23, 0.028) 1px, transparent 0),
+    radial-gradient(rgba(217, 107, 67, 0.022) 1px, transparent 0);
   background-size: 24px 24px;
   background-position: 0 0, 12px 12px;
 }
 
 .woven-pattern-bags {
   background:
-    radial-gradient(circle at 20% 20%, rgba(200, 168, 130, 0.35), transparent 55%),
+    radial-gradient(circle at 20% 20%, rgba(227, 168, 59, 0.28), transparent 55%),
     repeating-linear-gradient(
       45deg,
-      rgba(31, 26, 23, 0.04) 0px,
-      rgba(31, 26, 23, 0.04) 2px,
+      rgba(35, 27, 23, 0.04) 0px,
+      rgba(35, 27, 23, 0.04) 2px,
       transparent 2px,
       transparent 10px
     ),
     repeating-linear-gradient(
       -45deg,
-      rgba(184, 93, 59, 0.06) 0px,
-      rgba(184, 93, 59, 0.06) 2px,
+      rgba(217, 107, 67, 0.07) 0px,
+      rgba(217, 107, 67, 0.07) 2px,
       transparent 2px,
       transparent 10px
     ),
-    linear-gradient(155deg, #F0E6D8 0%, #DFCEBA 55%, #C9B199 100%);
+    linear-gradient(155deg, #F3E9DB 0%, #E7D2BD 55%, #D3B295 100%);
 }
 
 .woven-pattern-accessories {
   background:
-    radial-gradient(circle at 80% 25%, rgba(184, 93, 59, 0.25), transparent 55%),
+    radial-gradient(circle at 80% 25%, rgba(201, 123, 132, 0.28), transparent 55%),
     repeating-radial-gradient(
       circle at 50% 50%,
-      rgba(31, 26, 23, 0.04) 0px,
-      rgba(31, 26, 23, 0.04) 1px,
+      rgba(35, 27, 23, 0.04) 0px,
+      rgba(35, 27, 23, 0.04) 1px,
       transparent 1px,
       transparent 12px
     ),
-    linear-gradient(155deg, #F4ECE4 0%, #E7D0C2 55%, #D5B39E 100%);
+    linear-gradient(155deg, #F6EDE7 0%, #ECCFC6 55%, #DBAFA4 100%);
 }
 
 .woven-pattern-decor {
   background:
-    radial-gradient(circle at 30% 80%, rgba(93, 110, 89, 0.24), transparent 55%),
+    radial-gradient(circle at 30% 80%, rgba(95, 122, 97, 0.26), transparent 55%),
     repeating-linear-gradient(
       0deg,
-      rgba(31, 26, 23, 0.035) 0px,
-      rgba(31, 26, 23, 0.035) 1px,
+      rgba(35, 27, 23, 0.035) 0px,
+      rgba(35, 27, 23, 0.035) 1px,
       transparent 1px,
       transparent 11px
     ),
     repeating-linear-gradient(
       90deg,
-      rgba(93, 110, 89, 0.06) 0px,
-      rgba(93, 110, 89, 0.06) 1px,
+      rgba(95, 122, 97, 0.07) 0px,
+      rgba(95, 122, 97, 0.07) 1px,
       transparent 1px,
       transparent 11px
     ),
-    linear-gradient(155deg, #EEF0EA 0%, #D9DDD2 55%, #BFC7B6 100%);
+    linear-gradient(155deg, #EFF2EC 0%, #D9E0D3 55%, #BAC6B4 100%);
 }
 
 /* ============================================
@@ -189,42 +251,24 @@ img {
 }
 
 @keyframes kenBurns {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.06);
-  }
-  100% {
-    transform: scale(1);
-  }
+  0% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+  100% { transform: scale(1); }
 }
 
 @keyframes floatSlow {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -10px, 0);
-  }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
 }
 
 @keyframes floatReverse {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, 8px, 0);
-  }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, 8px, 0); }
 }
 
 @keyframes marquee {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
 @keyframes spinSlow {
@@ -333,13 +377,13 @@ img {
   animation-play-state: paused;
 }
 
-/* Skeleton shimmer */
+/* Warm Skeleton Shimmer */
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    #F2EAE0 0%,
-    #F9F5EF 50%,
-    #F2EAE0 100%
+    #F3ECE2 0%,
+    #FBF7F2 50%,
+    #F3ECE2 100%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s ease-in-out infinite;
@@ -358,21 +402,10 @@ img {
     clip-path 1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.motion-reveal-up {
-  transform: translate3d(0, 34px, 0);
-}
-
-.motion-reveal-left {
-  transform: translate3d(-36px, 0, 0);
-}
-
-.motion-reveal-right {
-  transform: translate3d(36px, 0, 0);
-}
-
-.motion-reveal-scale {
-  transform: scale(0.93) translate3d(0, 18px, 0);
-}
+.motion-reveal-up { transform: translate3d(0, 34px, 0); }
+.motion-reveal-left { transform: translate3d(-36px, 0, 0); }
+.motion-reveal-right { transform: translate3d(36px, 0, 0); }
+.motion-reveal-scale { transform: scale(0.93) translate3d(0, 18px, 0); }
 
 .motion-reveal-curtain {
   opacity: 1;
@@ -386,7 +419,6 @@ img {
   clip-path: inset(0% 0% 0% 0%);
 }
 
-/* Legacy .reveal compatibility */
 .reveal {
   opacity: 0;
   transform: translate3d(0, 26px, 0);
@@ -451,7 +483,7 @@ img {
 
 .hover-lift:hover {
   transform: translate3d(0, -6px, 0);
-  box-shadow: 0 22px 44px -18px rgba(31, 26, 23, 0.16);
+  box-shadow: var(--shadow-warm-lg);
 }
 
 .image-zoom {
@@ -466,7 +498,6 @@ img {
   transform: scale(1.06);
 }
 
-/* Button sheen sweep */
 .btn-luxury {
   position: relative;
   overflow: hidden;
@@ -488,7 +519,7 @@ img {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 255, 255, 0.18),
+    rgba(255, 255, 255, 0.2),
     transparent
   );
   transform: skewX(-20deg);
@@ -505,7 +536,7 @@ img {
 }
 
 .btn-luxury:active {
-  transform: translate3d(0, 0, 0) scale(0.98);
+  transform: translate3d(0, 0, 0) scale(0.97);
 }
 
 .premium-button {
@@ -517,19 +548,6 @@ img {
 
 .premium-button:hover {
   transform: translate3d(0, -2px, 0);
-}
-
-/* Subtle editorial 3D tilt hover */
-.tilt-hover {
-  transition:
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .tilt-hover:hover {
-    transform: perspective(900px) rotateX(2deg) rotateY(-2deg) translate3d(0, -5px, 0);
-  }
 }
 
 /* Accessibility: reduce motion */

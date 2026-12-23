@@ -1,10 +1,15 @@
 import { Link } from 'react-router-dom'
-import { ShoppingBag, Sparkles } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { Heart, ShoppingBag, Sparkles } from 'lucide-react'
 import { useCart } from '../../context/useCart'
+import { useWishlist } from '../../context/useWishlist'
+import { heartPopVariants } from '../../lib/motion'
 import { EditorialArtwork } from '../common/Motion'
 
 function ProductCard({ product }) {
-  const { addToCart } = useCart()
+  const { addToCart, showToast } = useCart()
+  const { isWishlisted, toggleWishlist } = useWishlist()
+  const saved = isWishlisted(product.id)
 
   const images =
     Array.isArray(product.image_urls) && product.image_urls.length > 0
@@ -40,6 +45,16 @@ function ProductCard({ product }) {
     e.stopPropagation()
     if (isOutOfStock) return
     addToCart(product, 1)
+  }
+
+  const handleToggleWishlist = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    const added = toggleWishlist(product)
+    showToast(added ? 'Saved to wishlist' : 'Removed from wishlist', {
+      subtext: product.name,
+      variant: 'success',
+    })
   }
 
   return (
@@ -113,12 +128,27 @@ function ProductCard({ product }) {
           </div>
         )}
 
-        {/* Right subtle handmade tag (hidden on ultra small mobile to keep clean) */}
-        {!isOutOfStock && (
-          <span className="pointer-events-none absolute right-2.5 top-2.5 hidden rounded-full bg-ivory/92 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-espresso backdrop-blur-sm sm:inline-block">
-            Handmade
-          </span>
-        )}
+        {/* Wishlist Heart Toggle */}
+        <motion.button
+          type="button"
+          variants={heartPopVariants}
+          initial="rest"
+          animate={saved ? 'pop' : 'rest'}
+          whileTap={{ scale: 0.88 }}
+          onClick={handleToggleWishlist}
+          aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+          aria-pressed={saved}
+          className={`absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--bg-card)]/92 shadow-sm backdrop-blur-sm transition sm:right-2.5 sm:top-2.5 sm:h-9 sm:w-9 ${
+            saved
+              ? 'text-[var(--brand-rose)]'
+              : 'text-[var(--text-muted)] hover:text-[var(--brand-rose)]'
+          }`}
+        >
+          <Heart
+            size={15}
+            className={saved ? 'fill-[var(--brand-rose)] text-[var(--brand-rose)]' : ''}
+          />
+        </motion.button>
       </div>
 
       {/* Product Info — tuned tightly for 2-col mobile */}

@@ -20,6 +20,7 @@ import {
 
 import { getActiveProducts, getProductById } from '../../services/productService'
 import { useCart } from '../../context/useCart'
+import { useWishlist } from '../../context/useWishlist'
 import ProductCard from '../../components/ui/ProductCard'
 import { EditorialArtwork, Reveal } from '../../components/common/Motion'
 
@@ -43,7 +44,8 @@ const accordions = [
 
 function ProductDetails() {
   const { id } = useParams()
-  const { addToCart } = useCart()
+  const { addToCart, showToast } = useCart()
+  const { isWishlisted, toggleWishlist } = useWishlist()
 
   const [product, setProduct] = useState(null)
   const [related, setRelated] = useState([])
@@ -468,6 +470,33 @@ function ProductDetails() {
                 >
                   <ShoppingBag size={16} />
                   {stock > 0 ? 'Add to Bag' : 'Out of Stock'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const added = toggleWishlist(product)
+                    showToast(
+                      added ? 'Saved to wishlist' : 'Removed from wishlist',
+                      { subtext: product.name, variant: 'success' }
+                    )
+                  }}
+                  aria-label="Toggle wishlist"
+                  aria-pressed={isWishlisted(product.id)}
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition active:scale-95 ${
+                    isWishlisted(product.id)
+                      ? 'border-[var(--brand-rose)] bg-[var(--brand-rose)]/12 text-[var(--brand-rose)]'
+                      : 'border-linen bg-ivory text-taupe hover:border-[var(--brand-rose)] hover:text-[var(--brand-rose)]'
+                  }`}
+                >
+                  <Heart
+                    size={18}
+                    className={
+                      isWishlisted(product.id)
+                        ? 'fill-[var(--brand-rose)] text-[var(--brand-rose)]'
+                        : ''
+                    }
+                  />
                 </button>
               </div>
 
