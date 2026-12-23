@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../services/supabase'
+import { useAuth } from '../../context/useAuth'
+import { useStoreSettings } from '../../context/useStoreSettings'
 import {
   UserRound,
   ShieldCheck,
@@ -21,6 +23,8 @@ import {
 
 function AdminSettings() {
   const navigate = useNavigate()
+  const { signOut } = useAuth()
+  const { refreshSettings } = useStoreSettings()
 
   const [email, setEmail] = useState('')
 
@@ -126,6 +130,7 @@ function AdminSettings() {
       setError(error.message)
     } else {
       setSuccess('Store settings updated successfully!')
+      refreshSettings()
     }
 
     setSaving(false)
@@ -137,15 +142,13 @@ function AdminSettings() {
     setLoggingOut(true)
     setError('')
 
-    const { error } = await supabase.auth.signOut()
-
-    if (error) {
-      setError(error.message)
+    try {
+      await signOut()
+      navigate('/admin/login', { replace: true })
+    } catch (err) {
+      setError(err.message || 'Unable to logout.')
       setLoggingOut(false)
-      return
     }
-
-    navigate('/admin/login', { replace: true })
   }
 
   const inputClass =

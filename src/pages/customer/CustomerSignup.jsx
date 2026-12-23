@@ -1,12 +1,14 @@
-
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, ArrowRight } from 'lucide-react'
-import { useAuth } from '../../context/AuthContext'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { ArrowRight, Eye, EyeOff, LoaderCircle } from 'lucide-react'
+import { useAuth } from '../../context/useAuth'
 
 function CustomerSignup() {
   const navigate = useNavigate()
-  const { signUp } = useAuth()
+  const location = useLocation()
+  const { user, loading: authLoading, signUp } = useAuth()
+
+  const redirectTo = location.state?.from || '/account'
 
   const [form, setForm] = useState({
     name: '',
@@ -20,11 +22,15 @@ function CustomerSignup() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
+  if (!authLoading && user && !loading) {
+    return <Navigate to={redirectTo} replace />
+  }
+
   const handleChange = (e) => {
-    setForm({
-      ...form,
+    setForm((prev) => ({
+      ...prev,
       [e.target.name]: e.target.value,
-    })
+    }))
   }
 
   const handleSubmit = async (e) => {
@@ -36,12 +42,10 @@ function CustomerSignup() {
       setError('Please enter your full name.')
       return
     }
-
     if (form.password.length < 8) {
       setError('Password must be at least 8 characters.')
       return
     }
-
     if (form.password !== form.confirmPassword) {
       setError('Passwords do not match.')
       return
@@ -49,7 +53,6 @@ function CustomerSignup() {
 
     try {
       setLoading(true)
-
       const data = await signUp(
         form.name.trim(),
         form.email.trim(),
@@ -57,7 +60,7 @@ function CustomerSignup() {
       )
 
       if (data.session) {
-        navigate('/account')
+        navigate(redirectTo, { replace: true })
       } else {
         setSuccess(
           'Account created! Please check your email and verify your account before logging in.'
@@ -71,65 +74,62 @@ function CustomerSignup() {
   }
 
   return (
-    <div className="min-h-screen bg-alabaster px-5 py-12">
-      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-2xl border border-linen bg-ivory shadow-sm md:grid-cols-2">
+    <main className="page-enter linen-texture flex min-h-[82vh] items-center justify-center bg-alabaster px-4 py-12 sm:px-6">
+      <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-2xl border border-linen bg-ivory shadow-[0_28px_60px_-34px_rgba(31,26,23,0.3)] md:grid-cols-2">
+        {/* Left Panel */}
+        <div className="relative hidden flex-col justify-between overflow-hidden bg-espresso p-12 text-ivory md:flex">
+          <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full border border-ivory/10" />
 
-        {/* Left Side */}
-        <div className="hidden flex-col justify-between bg-espresso p-12 text-ivory md:flex">
-          <div>
-            <p className="font-heading text-3xl tracking-widest">
-              KALON
-            </p>
-            <p className="mt-1 text-xs tracking-[0.4em] text-linen">
+          <div className="relative">
+            <p className="font-heading text-3xl tracking-[0.16em]">KALON</p>
+            <p className="mt-1 text-[9px] uppercase tracking-[0.42em] text-brass">
               CROCHET
             </p>
           </div>
 
-          <div>
-            <p className="mb-4 text-xs tracking-[0.3em] text-terracotta">
-              MADE WITH LOVE
+          <div className="relative">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-brass">
+              Made With Love
             </p>
-            <h2 className="font-heading text-4xl leading-tight">
-              A little piece of handmade happiness.
+            <h2 className="mt-4 font-heading text-5xl font-normal leading-[1.06]">
+              A little piece of{' '}
+              <span className="italic text-terracotta">handmade</span> joy.
             </h2>
-            <p className="mt-5 text-sm leading-7 text-linen">
-              Create your account and discover beautiful
-              handcrafted crochet creations made with care.
+            <p className="mt-5 text-sm leading-7 text-linen/80">
+              Create your account to save items to your bag, checkout faster,
+              and track every order in one place.
             </p>
           </div>
 
-          <p className="text-xs text-linen">
-            Handmade. Heartfelt. Timeless.
+          <p className="relative text-[10px] uppercase tracking-[0.24em] text-linen/55">
+            Handmade · Heartfelt · Timeless
           </p>
         </div>
 
-        {/* Signup Form */}
-        <div className="px-6 py-10 sm:px-12 md:py-14">
+        {/* Form */}
+        <div className="px-6 py-10 sm:px-12 md:py-12">
           <Link
             to="/"
-            className="text-xs tracking-wider text-taupe hover:text-terracotta"
+            className="text-[11px] font-semibold uppercase tracking-[0.18em] text-taupe transition hover:text-terracotta"
           >
-            ← BACK TO STORE
+            ← Back to Store
           </Link>
 
-          <div className="mb-8 mt-10">
-            <p className="text-xs tracking-[0.25em] text-terracotta">
-              JOIN OUR COMMUNITY
+          <div className="mb-7 mt-7">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-terracotta">
+              Join Our Community
             </p>
-
-            <h1 className="mt-3 font-heading text-3xl text-espresso">
+            <h1 className="mt-2 font-heading text-4xl text-espresso">
               Create Account
             </h1>
-
-            <p className="mt-3 text-sm text-taupe">
-              Sign up to manage your orders and enjoy shopping.
+            <p className="mt-2 text-sm text-taupe">
+              Sign up to start shopping Kalon Crochet.
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-2 block text-sm text-espresso">
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-cocoa">
                 Full Name
               </label>
               <input
@@ -138,13 +138,14 @@ function CustomerSignup() {
                 value={form.name}
                 onChange={handleChange}
                 placeholder="Enter your full name"
+                autoComplete="name"
                 required
-                className="w-full rounded-lg border border-linen bg-alabaster px-4 py-3 text-sm outline-none focus:border-terracotta"
+                className="w-full rounded-xl border border-linen bg-alabaster px-4 py-3 text-sm text-espresso outline-none focus:border-espresso"
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm text-espresso">
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-cocoa">
                 Email Address
               </label>
               <input
@@ -153,16 +154,16 @@ function CustomerSignup() {
                 value={form.email}
                 onChange={handleChange}
                 placeholder="you@example.com"
+                autoComplete="email"
                 required
-                className="w-full rounded-lg border border-linen bg-alabaster px-4 py-3 text-sm outline-none focus:border-terracotta"
+                className="w-full rounded-xl border border-linen bg-alabaster px-4 py-3 text-sm text-espresso outline-none focus:border-espresso"
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm text-espresso">
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-cocoa">
                 Password
               </label>
-
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -171,45 +172,45 @@ function CustomerSignup() {
                   onChange={handleChange}
                   placeholder="Minimum 8 characters"
                   minLength={8}
+                  autoComplete="new-password"
                   required
-                  className="w-full rounded-lg border border-linen bg-alabaster px-4 py-3 pr-12 text-sm outline-none focus:border-terracotta"
+                  className="w-full rounded-xl border border-linen bg-alabaster px-4 py-3 pr-12 text-sm text-espresso outline-none focus:border-espresso"
                 />
-
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
+                  onClick={() => setShowPassword((s) => !s)}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-taupe"
                   aria-label="Toggle password visibility"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="mb-2 block text-sm text-espresso">
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-cocoa">
                 Confirm Password
               </label>
-
               <input
                 type={showPassword ? 'text' : 'password'}
                 name="confirmPassword"
                 value={form.confirmPassword}
                 onChange={handleChange}
                 placeholder="Re-enter your password"
+                autoComplete="new-password"
                 required
-                className="w-full rounded-lg border border-linen bg-alabaster px-4 py-3 text-sm outline-none focus:border-terracotta"
+                className="w-full rounded-xl border border-linen bg-alabaster px-4 py-3 text-sm text-espresso outline-none focus:border-espresso"
               />
             </div>
 
             {error && (
-              <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+              <p role="alert" className="rounded-xl bg-red-50 p-3 text-xs font-medium text-red-700">
                 {error}
               </p>
             )}
 
             {success && (
-              <p className="rounded-lg bg-green-50 p-3 text-sm text-green-700">
+              <p role="status" className="rounded-xl bg-sage/12 p-3 text-xs font-medium text-sage">
                 {success}
               </p>
             )}
@@ -217,25 +218,35 @@ function CustomerSignup() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-espresso px-5 py-3.5 text-sm text-ivory transition hover:bg-terracotta disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-luxury mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-espresso px-5 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-ivory hover:bg-terracotta disabled:opacity-60"
             >
-              {loading ? 'Creating Account...' : 'Create Account'}
-              {!loading && <ArrowRight size={17} />}
+              {loading ? (
+                <>
+                  <LoaderCircle size={16} className="animate-spin" />
+                  Creating Account...
+                </>
+              ) : (
+                <>
+                  Create Account
+                  <ArrowRight size={15} />
+                </>
+              )}
             </button>
           </form>
 
-          <p className="mt-7 text-center text-sm text-taupe">
+          <p className="mt-6 text-center text-sm text-taupe">
             Already have an account?{' '}
             <Link
               to="/login"
+              state={location.state}
               className="font-semibold text-terracotta hover:underline"
             >
-              Login
+              Sign In
             </Link>
           </p>
         </div>
       </div>
-    </div>
+    </main>
   )
 }
 

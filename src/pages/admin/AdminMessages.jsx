@@ -47,7 +47,27 @@ function AdminMessages() {
   }
 
   useEffect(() => {
-    fetchMessages()
+    let active = true
+
+    supabase
+      .from('contact_messages')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .then(({ data, error: fetchError }) => {
+        if (!active) return
+        if (fetchError) {
+          setError(fetchError.message)
+          setMessages([])
+        } else {
+          setMessages(data || [])
+          setError('')
+        }
+        setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
   }, [])
 
   const stats = useMemo(() => ({
@@ -283,7 +303,7 @@ function AdminMessages() {
 
           {/* Message List */}
           {loading ? (
-            <div className="flex min-h-70items-center justify-center gap-3 text-sm text-[#968A7F]">
+            <div className="flex min-h-70 items-center justify-center gap-3 text-sm text-[#968A7F]">
               <LoaderCircle size={20} className="animate-spin" />
               Loading messages...
             </div>

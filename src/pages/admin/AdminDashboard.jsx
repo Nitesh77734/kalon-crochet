@@ -106,7 +106,38 @@ function AdminDashboard() {
   }
 
   useEffect(() => {
-    fetchDashboardData()
+    let active = true
+
+    Promise.all([
+      supabase
+        .from('products')
+        .select('id, name, category, price, stock, is_active, created_at')
+        .order('created_at', { ascending: false }),
+
+      supabase
+        .from('orders')
+        .select('id', { count: 'exact', head: true }),
+    ]).then(([productResult, orderResult]) => {
+      if (!active) return
+
+      if (!productResult.error) {
+        setProducts(productResult.data || [])
+      } else {
+        console.error(productResult.error.message)
+      }
+
+      if (!orderResult.error) {
+        setOrderCount(orderResult.count || 0)
+      } else {
+        console.error(orderResult.error.message)
+      }
+
+      setLoading(false)
+    })
+
+    return () => {
+      active = false
+    }
   }, [])
 
   const totalProducts = products.length
@@ -421,7 +452,7 @@ function AdminDashboard() {
       </section>
 
       <footer className="border-t border-[#E5DDD2] py-6 text-xs text-[#93877D]">
-        © 2026 Kalon Crochet. Admin Workspace.
+        © {new Date().getFullYear()} Kalon Crochet. Admin Workspace.
       </footer>
 
     </div>

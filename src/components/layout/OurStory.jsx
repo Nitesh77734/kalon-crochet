@@ -1,85 +1,99 @@
-
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
-import { supabase } from '../../services/supabase'
+import { useStoreSettings } from '../../context/useStoreSettings'
+import { useParallax } from '../../hooks/useScrollEffects'
+import { Reveal, SafeImage } from '../common/Motion'
 
 function OurStory() {
-  const fallbackImage = '/images/crochet-story.jpg'
-  const [storyImage, setStoryImage] = useState(fallbackImage)
-
-  useEffect(() => {
-    async function loadStoryImage() {
-      const { data, error } = await supabase
-        .from('store_settings')
-        .select('story_image_url')
-        .eq('id', 1)
-        .single()
-
-      if (!error && data?.story_image_url?.trim()) {
-        setStoryImage(data.story_image_url.trim())
-      }
-    }
-
-    loadStoryImage()
-  }, [])
+  const { settings } = useStoreSettings()
+  const frameParallax = useParallax(0.09, 36)
+  const quoteParallax = useParallax(-0.14, 34)
 
   return (
-    <section className="overflow-hidden bg-alabaster px-5 py-20 md:px-10 md:py-28">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 md:grid-cols-2">
-
+    <section className="overflow-hidden bg-oat/70 px-4 py-20 sm:px-6 md:py-28 lg:px-10">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 md:grid-cols-12 md:gap-14">
         {/* Image Side */}
-        <div className="reveal relative">
-          <div className="image-zoom aspect-4/5 overflow-hidden bg-oat">
-            <img
-              src={storyImage}
-              alt="Beautiful handmade crochet craftsmanship"
-              onError={() => setStoryImage(fallbackImage)}
-              className="h-full w-full object-cover"
-            />
+        <div className="relative md:col-span-6">
+          <div ref={frameParallax} className="relative">
+            <Reveal variant="curtain">
+              <div className="image-zoom aspect-[4/5] overflow-hidden rounded-sm bg-sand shadow-[0_28px_60px_-28px_rgba(31,26,23,0.38)]">
+                <SafeImage
+                  src={settings.story_image_url}
+                  alt="Handmade crochet craftsmanship at Kalon"
+                  fallbackVariant="decor"
+                  fallbackLabel="Every Stitch"
+                  fallbackSublabel="Has a story to tell"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </Reveal>
           </div>
 
-          <div className="absolute -bottom-5 -right-4 bg-ivory px-6 py-5 shadow-sm md:-right-5">
-            <p className="font-heading text-2xl italic text-espresso">
+          {/* Parallax Floating Quote */}
+          <div
+            ref={quoteParallax}
+            className="absolute -bottom-6 right-2 z-10 max-w-[230px] rounded-sm border border-linen bg-ivory p-5 shadow-[0_20px_40px_-20px_rgba(31,26,23,0.32)] sm:-right-6 sm:p-6"
+          >
+            <p className="font-heading text-2xl italic leading-tight text-espresso sm:text-[26px]">
               Made slowly.
             </p>
-            <p className="mt-1 text-[10px] uppercase tracking-widest text-taupe">
+            <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-terracotta">
               Loved forever.
             </p>
           </div>
         </div>
 
-        {/* Content Side */}
-        <div className="reveal md:pl-8">
-          <p className="text-xs uppercase tracking-[0.3em] text-terracotta">
+        {/* Copy Side */}
+        <Reveal variant="right" className="md:col-span-6 md:pl-6">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-terracotta">
             A Little About Us
           </p>
 
-          <h2 className="mt-6 font-heading text-4xl leading-tight text-espresso md:text-5xl lg:text-6xl">
-            Every Stitch Has a Story.
+          <h2 className="mt-5 font-heading text-4xl font-normal leading-[1.08] text-espresso sm:text-5xl lg:text-6xl">
+            Every Stitch Carries{' '}
+            <span className="italic text-terracotta">Warmth</span> &amp;
+            Patience.
           </h2>
 
-          <p className="mt-6 text-sm leading-8 text-taupe">
-            At Kalon Crochet, we believe the most beautiful things
-            are made with patience and care. Every creation reflects
-            the beauty of handmade craftsmanship and the joy of
-            creating something meaningful.
+          <p className="mt-6 text-sm leading-8 text-taupe sm:text-[15px]">
+            At Kalon Crochet, we believe the most beautiful objects are
+            never rushed. Every loop, knot, and finishing edge is shaped
+            by hand — giving each creation a gentle character that no
+            machine could ever imitate.
           </p>
 
-          <p className="mt-4 text-sm leading-8 text-taupe">
-            From thoughtful everyday accessories to charming home
-            details, each piece brings a little warmth into your life.
+          <p className="mt-4 text-sm leading-8 text-taupe sm:text-[15px]">
+            From everyday totes to intimate home accents, our pieces are
+            designed to feel personal from the very first touch.
           </p>
+
+          <div className="mt-8 grid grid-cols-2 gap-6 border-y border-linen/90 py-5">
+            <div>
+              <p className="font-heading text-2xl italic text-espresso">
+                Small Batch
+              </p>
+              <p className="mt-1 text-xs text-taupe">
+                Crafted thoughtfully to reduce waste
+              </p>
+            </div>
+            <div>
+              <p className="font-heading text-2xl italic text-espresso">
+                Gift Ready
+              </p>
+              <p className="mt-1 text-xs text-taupe">
+                Packed with care and handwritten warmth
+              </p>
+            </div>
+          </div>
 
           <Link
             to="/about"
-            className="premium-button mt-9 inline-flex items-center gap-5 border-b border-espresso pb-3 text-xs uppercase tracking-[0.2em] text-espresso hover:border-terracotta hover:text-terracotta"
+            className="btn-luxury mt-8 inline-flex items-center gap-3 rounded-full bg-espresso px-7 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-ivory hover:bg-terracotta"
           >
             Discover Our Story
-            <ArrowUpRight size={18} />
+            <ArrowUpRight size={15} />
           </Link>
-        </div>
-
+        </Reveal>
       </div>
     </section>
   )

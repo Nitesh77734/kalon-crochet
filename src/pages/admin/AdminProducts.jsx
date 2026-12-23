@@ -73,7 +73,26 @@ function AdminProducts() {
   }
 
   useEffect(() => {
-    fetchProducts()
+    let active = true
+
+    getAllProducts()
+      .then((data) => {
+        if (!active) return
+        setProducts(data || [])
+        setError('')
+      })
+      .catch((err) => {
+        if (!active) return
+        console.error('Products loading error:', err)
+        setError('Unable to load products. Please try again.')
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
   }, [])
 
   const clearNewImages = () => {

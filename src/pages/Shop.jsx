@@ -1,11 +1,43 @@
-
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
 import ProductCard from '../components/ui/ProductCard'
+import { Reveal } from '../components/common/Motion'
 import {
-  getAllProducts,
+  getActiveProducts,
   getProductsByCategory,
 } from '../services/productService'
+
+const categories = [
+  {
+    slug: 'all',
+    title: 'All Pieces',
+    eyebrow: 'The Complete Edit',
+    description:
+      'Every thoughtfully crocheted bag, accessory, and home accent — crafted slowly in small batches.',
+  },
+  {
+    slug: 'bags-totes',
+    title: 'Bags & Totes',
+    eyebrow: 'Carry Handmade',
+    description:
+      'Everyday totes and effortless slings woven stitch by stitch to carry your world in warmth.',
+  },
+  {
+    slug: 'accessories',
+    title: 'Accessories',
+    eyebrow: 'Little Treasures',
+    description:
+      'Charming pouches, floral accents, and everyday details made to delight and gift.',
+  },
+  {
+    slug: 'home-decor',
+    title: 'Home Decor',
+    eyebrow: 'Tactile Living',
+    description:
+      'Coasters, cushion covers, and soft home accents that turn quiet corners into sanctuaries.',
+  },
+]
 
 function Shop() {
   const { category } = useParams()
@@ -14,235 +46,140 @@ function Shop() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [sortBy, setSortBy] = useState('featured')
-
-  const categories = [
-    {
-      slug: 'all',
-      title: 'All Products',
-      description: 'Explore our complete handmade collection.',
-    },
-    {
-      slug: 'bags-totes',
-      title: 'Bags & Totes',
-      description: 'Carry something beautifully handmade.',
-    },
-    {
-      slug: 'accessories',
-      title: 'Accessories',
-      description: 'Little details, made with love.',
-    },
-    {
-      slug: 'home-decor',
-      title: 'Home Decor',
-      description: 'Add warmth to your everyday spaces.',
-    },
-  ]
+  const [searchQuery, setSearchQuery] = useState('')
+  const [reloadTick, setReloadTick] = useState(0)
 
   const currentCategory =
-    categories.find((item) => item.slug === category) ||
-    categories[0]
+    categories.find((item) => item.slug === category) || categories[0]
 
   useEffect(() => {
-    async function fetchProducts() {
-      try {
-        setLoading(true)
-        setError('')
+    let active = true
 
+    const fetchProducts = async () => {
+      try {
         const data = category
           ? await getProductsByCategory(category)
-          : await getAllProducts()
+          : await getActiveProducts()
 
+        if (!active) return
         setProducts(data || [])
+        setError('')
       } catch (err) {
+        if (!active) return
         console.error('Product loading error:', err)
-        setError('Unable to load products. Please try again.')
+        setError('Unable to load products right now. Please try again.')
       } finally {
-        setLoading(false)
+        if (active) setLoading(false)
       }
     }
 
     fetchProducts()
-  }, [category])
 
-  const sortedProducts = useMemo(() => {
-    const result = [...products]
+    return () => {
+      active = false
+    }
+  }, [category, reloadTick])
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    const base = q
+      ? products.filter((p) =>
+          `${p.name || ''} ${p.description || ''} ${p.category || ''}`
+            .toLowerCase()
+            .includes(q)
+        )
+      : products
+
+    const result = [...base]
 
     if (sortBy === 'low-high') {
       result.sort((a, b) => Number(a.price) - Number(b.price))
-    }
-
-    if (sortBy === 'high-low') {
+    } else if (sortBy === 'high-low') {
       result.sort((a, b) => Number(b.price) - Number(a.price))
-    }
-
-    if (sortBy === 'name') {
-      result.sort((a, b) =>
-        (a.name || '').localeCompare(b.name || '')
+    } else if (sortBy === 'name') {
+      result.sort((a, b) => (a.name || '').localeCompare(b.name || ''))
+    } else if (sortBy === 'newest') {
+      result.sort(
+        (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)
       )
     }
 
     return result
-  }, [products, sortBy])
+  }, [products, sortBy, searchQuery])
+
+  const handleRetry = () => {
+    setLoading(true)
+    setError('')
+    setReloadTick((t) => t + 1)
+  }
 
   return (
-    <main className="min-h-screen bg-alabaster">
+    <main className="page-enter min-h-screen bg-alabaster">
+      {/* Refined Editorial Shop Header */}
+      <section className="linen-texture relative overflow-hidden border-b border-linen/80 bg-oat/70">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-terracotta/10 blur-3xl" />
 
-     
-{/* Premium Shop Hero */}
-<section className="relative overflow-hidden bg-oat">
-  <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 md:grid-cols-2 md:px-10 md:py-28">
-
-    {/* Left Content */}
-    <div className="animate-slide-left relative z-10">
-      <div className="mb-7 flex items-center gap-3">
-        <span className="h-px w-10 bg-terracotta" />
-        <p className="text-[10px] font-semibold uppercase tracking-[0.35em] text-terracotta">
-          THE ART OF HANDMADE
-        </p>
-      </div>
-
-      <h1 className="max-w-xl font-heading text-5xl leading-[1.15] text-espresso md:text-6xl lg:text-7xl">
-        A Little
-        <span className="block italic text-terracotta">
-          Handmade
-        </span>
-        Happiness.
-      </h1>
-
-      <p className="mt-7 max-w-md text-sm leading-8 text-taupe md:text-base">
-        {currentCategory.description}
-        {' '}Discover thoughtful creations, made stitch by stitch
-        with patience, warmth and love.
-      </p>
-
-      <div className="mt-9 flex flex-wrap items-center gap-6">
-        <a
-          href="#collection"
-          className="premium-button inline-flex items-center gap-4 bg-espresso px-7 py-4 text-xs uppercase tracking-[0.18em] text-alabaster transition hover:bg-terracotta"
-        >
-          Explore Collection
-          <span className="text-lg">↗</span>
-        </a>
-
-        <Link
-          to="/about"
-          className="border-b border-espresso pb-2 text-xs uppercase tracking-widest text-espresso transition hover:border-terracotta hover:text-terracotta"
-        >
-          Our Story
-        </Link>
-      </div>
-
-      <div className="mt-12 flex items-center gap-4 border-t border-linen pt-6">
-        <span className="font-heading text-2xl italic text-espresso">
-          Made with care.
-        </span>
-        <span className="text-xs text-taupe">
-          Every stitch matters.
-        </span>
-      </div>
-    </div>
-
-    {/* Right Visual */}
-    <div className="animate-slide-right relative mx-auto w-full max-w-md">
-      <div className="relative aspect-4/5 overflow-hidden bg-ivory">
-
-        <div className="absolute inset-5 border border-linen" />
-
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <div className="relative flex h-64 w-64 items-center justify-center rounded-full border border-linen md:h-72 md:w-72">
-
-            <div className="absolute inset-5 rounded-full border border-dashed border-terracotta/40" />
-
-            <div className="absolute inset-12 rounded-full border border-linen" />
-
-            <span className="font-heading text-8xl italic text-espresso md:text-9xl">
-              K
-            </span>
-
-            <span className="absolute -right-2 top-12 rounded-full bg-terracotta px-4 py-2 text-[9px] uppercase tracking-widest text-white">
-              Handmade
-            </span>
-
-            <span className="absolute -bottom-3 left-4 rounded-full bg-oat px-4 py-2 text-[9px] uppercase tracking-widest text-espresso">
-              With love
-            </span>
-          </div>
-
-          <p className="mt-12 font-heading text-2xl italic text-espresso">
-            The Kalon Collection
-          </p>
-
-          <p className="mt-2 text-[9px] uppercase tracking-[0.3em] text-taupe">
-            Thoughtfully made, beautifully yours
-          </p>
-        </div>
-
-        <span className="absolute left-8 top-8 font-heading text-3xl italic text-terracotta">
-          01
-        </span>
-
-        <span className="absolute bottom-8 right-8 text-xs tracking-widest text-taupe">
-          EST. KALON
-        </span>
-      </div>
-
-      <div className="absolute -bottom-5 -left-5 hidden bg-espresso px-6 py-5 shadow-lg sm:block">
-        <p className="font-heading text-xl italic text-alabaster">
-          Slow made.
-        </p>
-        <p className="mt-1 text-[9px] uppercase tracking-widest text-linen">
-          Forever loved.
-        </p>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-      {/* Collection */}
-      <section id='collection' className="px-5 py-16 md:px-10 md:py-20">
-        <div className="mx-auto max-w-7xl">
-
-          {/* Heading */}
-          <div className="reveal mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-            <div>
-              <p className="text-xs uppercase tracking-[0.25em] text-terracotta">
-                THE KALON EDIT
+        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-10">
+          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <p className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-terracotta">
+                <Sparkles size={12} />
+                {currentCategory.eyebrow}
               </p>
 
-              <h2 className="mt-3 font-heading text-3xl text-espresso md:text-4xl">
-                Find Your Favourite
-              </h2>
+              <h1 className="mt-3 font-heading text-4xl font-normal leading-[1.06] text-espresso sm:text-5xl md:text-6xl">
+                {currentCategory.title === 'All Pieces' ? (
+                  <>
+                    Handmade <span className="italic text-terracotta">Collection</span>
+                  </>
+                ) : (
+                  <span className="italic">{currentCategory.title}</span>
+                )}
+              </h1>
 
-              <p className="mt-3 text-sm text-taupe">
-                Little pieces of handmade happiness.
+              <p className="mt-3 max-w-lg text-sm leading-7 text-taupe sm:text-[15px]">
+                {currentCategory.description}
               </p>
             </div>
 
             {!loading && !error && (
-              <p className="text-sm text-taupe">
-                {sortedProducts.length} Products
-              </p>
+              <div className="flex w-fit items-center gap-3 rounded-full border border-linen bg-ivory/90 px-4 py-2 text-xs text-cocoa backdrop-blur-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-sage" />
+                <span>
+                  <strong className="font-semibold text-espresso">
+                    {filteredProducts.length}
+                  </strong>{' '}
+                  {filteredProducts.length === 1 ? 'creation' : 'creations'}
+                </span>
+              </div>
             )}
           </div>
+        </div>
+      </section>
 
-          {/* Categories */}
-          <div className="reveal mb-8 flex flex-wrap gap-3 border-b border-linen pb-7">
+      {/* Filters, Search & Product Grid */}
+      <section
+        id="collection"
+        className="mx-auto max-w-7xl px-3.5 py-8 sm:px-6 sm:py-12 lg:px-10"
+      >
+        {/* Category Pills + Search/Sort Toolbar */}
+        <div className="mb-8 space-y-4">
+          {/* Scrollable Category Strip on Mobile */}
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
             {categories.map((item) => {
               const isActive = (category || 'all') === item.slug
 
               return (
                 <Link
                   key={item.slug}
-                  to={
-                    item.slug === 'all'
-                      ? '/shop'
-                      : `/shop/${item.slug}`
-                  }
-                  className={`rounded-full border px-5 py-3 text-xs transition duration-300 ${
+                  to={item.slug === 'all' ? '/shop' : `/shop/${item.slug}`}
+                  onClick={() => {
+                    if (item.slug !== (category || 'all')) setLoading(true)
+                  }}
+                  className={`shrink-0 rounded-full border px-4 py-2.5 text-xs font-semibold tracking-wide transition-all duration-300 sm:px-5 ${
                     isActive
-                      ? 'border-espresso bg-espresso text-alabaster'
-                      : 'border-linen bg-ivory text-taupe hover:border-terracotta hover:text-terracotta'
+                      ? 'border-espresso bg-espresso text-ivory shadow-sm'
+                      : 'border-linen bg-ivory text-cocoa hover:border-terracotta hover:text-terracotta'
                   }`}
                 >
                   {item.title}
@@ -251,120 +188,147 @@ function Shop() {
             })}
           </div>
 
-          {/* Sorting */}
-          <div className="reveal mb-10 flex items-center justify-between gap-4">
-            <p className="text-xs uppercase tracking-widest text-taupe">
-              Our Collection
-            </p>
+          {/* Search & Sort Row */}
+          <div className="flex flex-col gap-3 border-y border-linen/80 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative w-full sm:max-w-xs">
+              <Search
+                size={15}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-taupe"
+              />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search crochet pieces..."
+                className="w-full rounded-full border border-linen bg-ivory py-2.5 pl-10 pr-9 text-xs text-espresso outline-none transition placeholder:text-taupe/70 focus:border-espresso"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-taupe hover:text-espresso"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
 
-            <div className="flex items-center gap-3">
-              <label
-                htmlFor="shop-sort"
-                className="whitespace-nowrap text-xs text-taupe"
-              >
-                Sort by:
-              </label>
+            <div className="flex items-center justify-between gap-3 sm:justify-end">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-taupe">
+                <SlidersHorizontal size={13} />
+                Sort
+              </span>
 
               <select
                 id="shop-sort"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="min-w-36 border border-linen bg-ivory px-3 py-3 text-xs text-espresso outline-none focus:border-terracotta"
+                aria-label="Sort products"
+                className="rounded-full border border-linen bg-ivory px-4 py-2.5 text-xs font-medium text-espresso outline-none transition focus:border-espresso"
               >
                 <option value="featured">Featured</option>
+                <option value="newest">Newest First</option>
                 <option value="low-high">Price: Low to High</option>
                 <option value="high-low">Price: High to Low</option>
                 <option value="name">Name: A to Z</option>
               </select>
             </div>
           </div>
+        </div>
 
-          {/* Loading */}
-          {loading && (
-            <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
-                <div key={item} className="animate-pulse">
-                  <div className="aspect-4/5 bg-oat" />
-                  <div className="mt-4 h-3 w-3/4 bg-linen" />
-                  <div className="mt-3 h-3 w-1/3 bg-linen" />
+        {/* Loading Skeleton */}
+        {loading && (
+          <div className="grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
+              <div key={item} className="overflow-hidden rounded-sm border border-linen/60 bg-ivory">
+                <div className="skeleton-shimmer aspect-[4/5]" />
+                <div className="space-y-2.5 p-3 sm:p-4">
+                  <div className="skeleton-shimmer h-4 w-4/5 rounded" />
+                  <div className="skeleton-shimmer h-3 w-1/3 rounded" />
+                  <div className="skeleton-shimmer mt-2 h-9 w-full rounded-full" />
                 </div>
-              ))}
-            </div>
-          )}
+              </div>
+            ))}
+          </div>
+        )}
 
-          {/* Error */}
-          {!loading && error && (
-            <div className="py-24 text-center">
-              <p className="mb-6 text-sm text-terracotta">
-                {error}
-              </p>
+        {/* Error State */}
+        {!loading && error && (
+          <div className="rounded-xl border border-linen bg-ivory px-6 py-20 text-center">
+            <p className="text-sm text-terracotta">{error}</p>
+            <button
+              type="button"
+              onClick={handleRetry}
+              className="btn-luxury mt-6 rounded-full bg-espresso px-7 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-ivory hover:bg-terracotta"
+            >
+              Try Again
+            </button>
+          </div>
+        )}
 
-              <button
-                onClick={() => window.location.reload()}
-                className="bg-espresso px-7 py-3 text-xs uppercase tracking-widest text-alabaster transition hover:bg-terracotta"
+        {/* Product Grid — Polished 2-Column Mobile */}
+        {!loading && !error && filteredProducts.length > 0 && (
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+            {filteredProducts.map((product, index) => (
+              <Reveal
+                key={product.id}
+                variant="up"
+                delay={Math.min(index, 7) * 60}
               >
-                Try Again
+                <ProductCard product={product} />
+              </Reveal>
+            ))}
+          </div>
+        )}
+
+        {/* Empty State */}
+        {!loading && !error && filteredProducts.length === 0 && (
+          <div className="rounded-xl border border-linen bg-ivory px-6 py-24 text-center">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-terracotta">
+              {searchQuery ? 'No Matches Found' : 'Coming Soon'}
+            </p>
+            <h2 className="mt-3 font-heading text-3xl text-espresso sm:text-4xl">
+              {searchQuery ? 'Try another search' : 'Fresh stitches arriving soon'}
+            </h2>
+            <p className="mx-auto mt-3 max-w-sm text-sm leading-7 text-taupe">
+              {searchQuery
+                ? 'We could not find a piece matching your search term.'
+                : 'Our artisans are crafting new pieces for this collection.'}
+            </p>
+            {searchQuery ? (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="btn-luxury mt-7 rounded-full bg-espresso px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory hover:bg-terracotta"
+              >
+                Clear Search
               </button>
-            </div>
-          )}
-
-          {/* Database Products */}
-          {!loading && !error && sortedProducts.length > 0 && (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
-              {sortedProducts.map((product) => (
-                <div
-                  key={product.id}
-                  className="animate-fade-up"
-                >
-                  <ProductCard product={product} />
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Empty State */}
-          {!loading && !error && sortedProducts.length === 0 && (
-            <div className="py-24 text-center">
-              <p className="mb-4 text-xs uppercase tracking-[0.25em] text-terracotta">
-                NOTHING HERE YET
-              </p>
-
-              <h2 className="font-heading text-3xl text-espresso">
-                Coming Soon
-              </h2>
-
-              <p className="mx-auto mt-4 max-w-sm text-sm leading-7 text-taupe">
-                Our handcrafted collection will be available soon.
-              </p>
-
+            ) : (
               <Link
                 to="/shop"
-                className="mt-7 inline-block border-b border-espresso pb-2 text-xs uppercase tracking-widest text-espresso hover:text-terracotta"
+                className="btn-luxury mt-7 inline-block rounded-full bg-espresso px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory hover:bg-terracotta"
               >
-                Explore All Products
+                View All Pieces
               </Link>
-            </div>
-          )}
-
-        </div>
+            )}
+          </div>
+        )}
       </section>
 
-      {/* Bottom Message */}
-      <section className="reveal border-t border-linen bg-ivory px-5 py-16 text-center">
-        <p className="text-xs uppercase tracking-[0.3em] text-terracotta">
-          MADE SLOWLY, LOVED FOREVER
+      {/* Bottom Craft Promise */}
+      <Reveal className="border-t border-linen bg-ivory px-5 py-16 text-center">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-terracotta">
+          Made Slowly · Loved Forever
         </p>
-
-        <h2 className="mt-5 font-heading text-3xl text-espresso md:text-4xl">
+        <h2 className="mt-4 font-heading text-3xl italic text-espresso sm:text-4xl">
           Handmade Just for You.
         </h2>
-
-        <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-taupe">
-          Every creation carries a little warmth, a little patience
-          and a whole lot of love.
+        <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-taupe">
+          Every order is carefully inspected, wrapped in warm minimal
+          packaging, and shipped straight from our hands to yours.
         </p>
-      </section>
-
+      </Reveal>
     </main>
   )
 }

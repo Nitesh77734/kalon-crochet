@@ -1,40 +1,56 @@
-
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate } from 'react-router-dom'
+import { LoaderCircle } from 'lucide-react'
 import { supabase } from '../../services/supabase'
 
 function AdminRoute({ children }) {
   const [status, setStatus] = useState('loading')
+  const checkIdRef = useRef(0)
 
   useEffect(() => {
     let active = true
 
     const checkAdmin = async (session) => {
+      const requestId = ++checkIdRef.current
+
       if (!session) {
-        if (active) setStatus('unauthorized')
+        if (active && requestId === checkIdRef.current) {
+          setStatus('unauthorized')
+        }
         return
       }
 
-      const { data, error } = await supabase.rpc('is_admin')
+      try {
+        const { data, error } = await supabase.rpc('is_admin')
 
-      if (!active) return
+        if (!active || requestId !== checkIdRef.current) return
 
-      if (error || !data) {
-        setStatus('unauthorized')
-        return
+        if (error || !data) {
+          setStatus('unauthorized')
+          return
+        }
+
+        setStatus('authorized')
+      } catch {
+        if (active && requestId === checkIdRef.current) {
+          setStatus('unauthorized')
+        }
       }
-
-      setStatus('authorized')
     }
 
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (error) {
+    supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (!active) return
+        if (error) {
+          setStatus('unauthorized')
+          return
+        }
+        checkAdmin(data.session)
+      })
+      .catch(() => {
         if (active) setStatus('unauthorized')
-        return
-      }
-
-      checkAdmin(data.session)
-    })
+      })
 
     const {
       data: { subscription },
@@ -44,7 +60,12 @@ function AdminRoute({ children }) {
         return
       }
 
-      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+      // Re-verify silently in background without unmounting active admin forms
+      if (
+        event === 'SIGNED_IN' ||
+        event === 'TOKEN_REFRESHED' ||
+        event === 'USER_UPDATED'
+      ) {
         checkAdmin(session)
       }
     })
@@ -57,8 +78,9 @@ function AdminRoute({ children }) {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-alabaster flex items-center justify-center">
-        <p className="text-taupe text-sm">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-alabaster">
+        <LoaderCircle size={26} className="animate-spin text-terracotta" />
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-taupe">
           Verifying admin access...
         </p>
       </div>

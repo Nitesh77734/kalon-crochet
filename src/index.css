@@ -1,20 +1,21 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-
 @import "tailwindcss";
 
 @theme {
-  --color-alabaster: #FAF7F2;
-  --color-oat: #F2ECE1;
-  --color-ivory: #FFFDF9;
-  --color-espresso: #2B2623;
-  --color-taupe: #6B625B;
-  --color-sage: #7A8B76;
-  --color-terracotta: #C67B5C;
-  --color-linen: #E5DDD0;
+  --color-alabaster: #FBF8F3;
+  --color-oat: #F2EAE0;
+  --color-sand: #E8DEC8;
+  --color-ivory: #FFFEFC;
+  --color-espresso: #1F1A17;
+  --color-cocoa: #3A302A;
+  --color-taupe: #665C54;
+  --color-sage: #5D6E59;
+  --color-terracotta: #B85D3B;
+  --color-clay: #944428;
+  --color-brass: #C8A882;
+  --color-linen: #DFD5C6;
 
-  --font-heading: "Playfair Display", serif;
-  --font-body: "Plus Jakarta Sans", sans-serif;
+  --font-heading: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
 * {
@@ -23,6 +24,7 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -31,55 +33,147 @@ body {
   background: var(--color-alabaster);
   color: var(--color-espresso);
   font-family: var(--font-body);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 button, input, textarea, select {
   font: inherit;
 }
 
-/* -------------------------
-   PREMIUM ANIMATIONS
-------------------------- */
+img {
+  -webkit-user-drag: none;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-alabaster);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-linen);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-brass);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle tactile paper / linen grain */
+.linen-texture {
+  background-image:
+    radial-gradient(rgba(31, 26, 23, 0.03) 1px, transparent 0),
+    radial-gradient(rgba(184, 93, 59, 0.025) 1px, transparent 0);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+}
+
+.woven-pattern-bags {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(200, 168, 130, 0.35), transparent 55%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(31, 26, 23, 0.04) 0px,
+      rgba(31, 26, 23, 0.04) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(184, 93, 59, 0.06) 0px,
+      rgba(184, 93, 59, 0.06) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    linear-gradient(155deg, #F0E6D8 0%, #DFCEBA 55%, #C9B199 100%);
+}
+
+.woven-pattern-accessories {
+  background:
+    radial-gradient(circle at 80% 25%, rgba(184, 93, 59, 0.25), transparent 55%),
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      rgba(31, 26, 23, 0.04) 0px,
+      rgba(31, 26, 23, 0.04) 1px,
+      transparent 1px,
+      transparent 12px
+    ),
+    linear-gradient(155deg, #F4ECE4 0%, #E7D0C2 55%, #D5B39E 100%);
+}
+
+.woven-pattern-decor {
+  background:
+    radial-gradient(circle at 30% 80%, rgba(93, 110, 89, 0.24), transparent 55%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(31, 26, 23, 0.035) 0px,
+      rgba(31, 26, 23, 0.035) 1px,
+      transparent 1px,
+      transparent 11px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(93, 110, 89, 0.06) 0px,
+      rgba(93, 110, 89, 0.06) 1px,
+      transparent 1px,
+      transparent 11px
+    ),
+    linear-gradient(155deg, #EEF0EA 0%, #D9DDD2 55%, #BFC7B6 100%);
+}
+
+/* ============================================
+   LUXURY KEYFRAMES & MOTION SYSTEM
+============================================ */
 
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(35px);
+    transform: translate3d(0, 28px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes slideLeft {
   from {
     opacity: 0;
-    transform: translateX(35px);
+    transform: translate3d(32px, 0, 0);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes slideRight {
   from {
     opacity: 0;
-    transform: translateX(-35px);
+    transform: translate3d(-32px, 0, 0);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -94,58 +188,270 @@ button, input, textarea, select {
   }
 }
 
-/* Reusable animation classes */
+@keyframes kenBurns {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
 
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 8px, 0);
+  }
+}
+
+@keyframes marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes badgePop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Entrance classes */
 .animate-fade-up {
-  animation: fadeUp 0.9s ease both;
+  animation: fadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-fade-in {
-  animation: fadeIn 1s ease both;
+  animation: fadeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-slide-left {
-  animation: slideLeft 0.9s ease both;
+  animation: slideLeft 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-slide-right {
-  animation: slideRight 0.9s ease both;
+  animation: slideRight 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-soft-scale {
-  animation: softScale 0.9s ease both;
+  animation: softScale 1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Animation delays */
-
-.delay-100 {
-  animation-delay: 100ms;
+.animate-ken-burns {
+  animation: kenBurns 18s ease-in-out infinite;
 }
 
-.delay-200 {
-  animation-delay: 200ms;
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
 }
 
-.delay-300 {
-  animation-delay: 300ms;
+.animate-float-reverse {
+  animation: floatReverse 7s ease-in-out infinite;
 }
 
-.delay-400 {
-  animation-delay: 400ms;
+.animate-spin-slow {
+  animation: spinSlow 24s linear infinite;
 }
 
-.delay-500 {
-  animation-delay: 500ms;
+.animate-toast-in {
+  animation: toastIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Premium hover effects */
+.animate-badge-pop {
+  animation: badgePop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page-enter {
+  animation: pageEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Delays */
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
+
+/* Marquee */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Skeleton shimmer */
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #F2EAE0 0%,
+    #F9F5EF 50%,
+    #F2EAE0 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* ============================================
+   SCROLL & CURTAIN REVEALS (GPU-accelerated)
+============================================ */
+
+.motion-reveal {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.motion-reveal-up {
+  transform: translate3d(0, 34px, 0);
+}
+
+.motion-reveal-left {
+  transform: translate3d(-36px, 0, 0);
+}
+
+.motion-reveal-right {
+  transform: translate3d(36px, 0, 0);
+}
+
+.motion-reveal-scale {
+  transform: scale(0.93) translate3d(0, 18px, 0);
+}
+
+.motion-reveal-curtain {
+  opacity: 1;
+  clip-path: inset(12% 0% 0% 0%);
+  transform: scale(1.06);
+}
+
+.motion-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  clip-path: inset(0% 0% 0% 0%);
+}
+
+/* Legacy .reveal compatibility */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ============================================
+   3D FLIP CARD SYSTEM (Desktop Hover + Mobile Tap)
+============================================ */
+
+.flip-scene {
+  perspective: 1400px;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .flip-scene:hover .flip-card-inner {
+    transform: rotateY(180deg);
+  }
+}
+
+.flip-scene.is-flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.flip-face-back {
+  transform: rotateY(180deg);
+}
+
+/* ============================================
+   LUXURY INTERACTIONS
+============================================ */
 
 .hover-lift {
-  transition: transform 0.4s ease, box-shadow 0.4s ease;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hover-lift:hover {
-  transform: translateY(-7px);
+  transform: translate3d(0, -6px, 0);
+  box-shadow: 0 22px 44px -18px rgba(31, 26, 23, 0.16);
 }
 
 .image-zoom {
@@ -153,47 +459,94 @@ button, input, textarea, select {
 }
 
 .image-zoom img {
-  transition: transform 0.7s ease;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .image-zoom:hover img {
   transform: scale(1.06);
 }
 
+/* Button sheen sweep */
+.btn-luxury {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease,
+    border-color 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease;
+}
+
+.btn-luxury::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -110%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.18),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-luxury:hover::after {
+  left: 140%;
+}
+
+.btn-luxury:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+.btn-luxury:active {
+  transform: translate3d(0, 0, 0) scale(0.98);
+}
+
 .premium-button {
   transition:
     background-color 0.35s ease,
     color 0.35s ease,
-    transform 0.35s ease;
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .premium-button:hover {
-  transform: translateY(-3px);
+  transform: translate3d(0, -2px, 0);
 }
 
-/* Scroll reveal: use with JavaScript observer */
-
-.reveal {
-  opacity: 0;
-  transform: translateY(35px);
+/* Subtle editorial 3D tilt hover */
+.tilt-hover {
   transition:
-    opacity 0.8s ease,
-    transform 0.8s ease;
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.reveal.active {
-  opacity: 1;
-  transform: translateY(0);
+@media (hover: hover) and (pointer: fine) {
+  .tilt-hover:hover {
+    transform: perspective(900px) rotateX(2deg) rotateY(-2deg) translate3d(0, -5px, 0);
+  }
 }
 
-/* Accessibility: reduce motion when requested */
-
+/* Accessibility: reduce motion */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .motion-reveal,
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
   }
 }

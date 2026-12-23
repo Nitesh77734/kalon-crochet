@@ -1,23 +1,21 @@
-
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowUpRight,
-  Mail,
-  Phone,
-  MapPin,
-  Send,
   CheckCircle,
   LoaderCircle,
+  Mail,
+  MapPin,
+  Phone,
+  Send,
+  Sparkles,
 } from 'lucide-react'
 import { supabase } from '../services/supabase'
+import { useStoreSettings } from '../context/useStoreSettings'
+import { Reveal } from '../components/common/Motion'
 
 function Contact() {
-  const [settings, setSettings] = useState({
-    contact_email: '',
-    contact_phone: '',
-    store_address: '',
-  })
+  const { settings } = useStoreSettings()
 
   const [form, setForm] = useState({
     name: '',
@@ -30,31 +28,11 @@ function Contact() {
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    async function loadSettings() {
-      const { data, error } = await supabase
-        .from('store_settings')
-        .select('contact_email, contact_phone, store_address')
-        .eq('id', 1)
-        .single()
-
-      if (!error && data) {
-        setSettings({
-          contact_email: data.contact_email || '',
-          contact_phone: data.contact_phone || '',
-          store_address: data.store_address || '',
-        })
-      }
-    }
-
-    loadSettings()
-  }, [])
-
   const handleChange = (e) => {
-    setForm({
-      ...form,
+    setForm((prev) => ({
+      ...prev,
       [e.target.name]: e.target.value,
-    })
+    }))
   }
 
   const handleSubmit = async (e) => {
@@ -89,13 +67,7 @@ function Contact() {
       if (submitError) throw submitError
 
       setSuccess(true)
-
-      setForm({
-        name: '',
-        email: '',
-        subject: '',
-        message: '',
-      })
+      setForm({ name: '', email: '', subject: '', message: '' })
     } catch (err) {
       console.error('Contact form error:', err)
       setError('Your message could not be sent. Please try again.')
@@ -105,77 +77,58 @@ function Contact() {
   }
 
   return (
-    <main className="min-h-screen bg-alabaster">
-
-      {/* Hero */}
-      <section className="px-5 pb-16 pt-20 md:pb-24 md:pt-28">
+    <main className="page-enter min-h-screen bg-alabaster">
+      {/* Header */}
+      <section className="linen-texture px-4 pb-12 pt-14 sm:px-6 md:pb-16 md:pt-20 lg:px-10">
         <div className="mx-auto max-w-7xl">
-          <p className="text-xs uppercase tracking-[0.3em] text-terracotta">
-            We'd Love to Hear From You
+          <p className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-terracotta">
+            <Sparkles size={12} />
+            We&apos;d Love to Hear From You
           </p>
-
-          <h1 className="mt-5 max-w-4xl font-heading text-5xl leading-tight text-espresso md:text-7xl">
-            Let's Start a
-            <br />
-            <span className="italic text-terracotta">
-              Conversation.
-            </span>
+          <h1 className="mt-4 max-w-3xl font-heading text-5xl font-normal leading-[1.04] text-espresso sm:text-6xl md:text-7xl">
+            Let&apos;s Start a{' '}
+            <span className="italic text-terracotta">Conversation.</span>
           </h1>
-
-          <div className="mt-10 flex flex-col justify-between gap-6 border-t border-taupe/30 pt-7 md:flex-row md:items-end">
-            <p className="max-w-lg text-sm leading-8 text-taupe">
-              Have a question about our handmade creations, an order or
-              simply want to say hello? We are always happy to hear from you.
-            </p>
-
-            <span className="text-xs uppercase tracking-[0.2em] text-taupe">
-              Your little note means a lot.
-            </span>
-          </div>
+          <p className="mt-5 max-w-lg text-sm leading-8 text-taupe">
+            Questions about an order, custom colour requests, or simply want to
+            say hello? Drop us a warm note below.
+          </p>
         </div>
       </section>
 
-      {/* Contact Layout */}
-      <section className="px-5 pb-24">
-        <div className="mx-auto grid max-w-7xl overflow-hidden bg-oat md:grid-cols-5">
-
-          {/* Left Information */}
-          <div className="relative flex flex-col justify-between overflow-hidden bg-espresso p-8 text-alabaster md:col-span-2 md:p-12">
-
-            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full border border-white/10" />
-            <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full border border-white/10" />
+      {/* Split Card */}
+      <section className="px-4 pb-20 sm:px-6 lg:px-10">
+        <Reveal className="mx-auto grid max-w-7xl overflow-hidden rounded-sm border border-linen bg-ivory shadow-[0_24px_60px_-34px_rgba(31,26,23,0.3)] md:grid-cols-5">
+          {/* Dark Studio Panel */}
+          <div className="relative flex flex-col justify-between overflow-hidden bg-espresso p-8 text-ivory md:col-span-2 md:p-12">
+            <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full border border-ivory/10" />
+            <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full border border-ivory/10" />
 
             <div className="relative">
-              <p className="text-[10px] uppercase tracking-[0.3em] text-terracotta">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-brass">
                 Contact Information
               </p>
-
-              <h2 className="mt-6 font-heading text-4xl leading-tight md:text-5xl">
-                We'd love to connect with you.
+              <h2 className="mt-4 font-heading text-4xl leading-tight">
+                We&apos;d love to connect.
               </h2>
-
-              <p className="mt-5 text-sm leading-8 text-linen/70">
-                Whether you need help or have an idea to share, drop us
-                a message. Let's make something beautiful together.
+              <p className="mt-4 text-sm leading-7 text-linen/75">
+                Every message is read personally by our little team. We usually
+                reply within 24 hours.
               </p>
             </div>
 
-            <div className="relative mt-16 space-y-9">
-
+            <div className="relative mt-12 space-y-7">
               {settings.contact_email && (
                 <a
                   href={`mailto:${settings.contact_email}`}
-                  className="flex items-start gap-5 transition hover:text-terracotta"
+                  className="flex items-start gap-4 transition hover:text-brass"
                 >
-                  <Mail size={21} strokeWidth={1.5} />
-
+                  <Mail size={19} strokeWidth={1.5} className="mt-0.5 text-brass" />
                   <div>
-                    <p className="text-[10px] uppercase tracking-widest text-linen/50">
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-linen/50">
                       Email Us
                     </p>
-                    <p className="mt-2 break-all text-sm">
-                      {settings.contact_email}
-                    </p>
+                    <p className="mt-1 break-all text-sm">{settings.contact_email}</p>
                   </div>
                 </a>
               )}
@@ -183,66 +136,51 @@ function Contact() {
               {settings.contact_phone && (
                 <a
                   href={`tel:${settings.contact_phone}`}
-                  className="flex items-start gap-5 transition hover:text-terracotta"
+                  className="flex items-start gap-4 transition hover:text-brass"
                 >
-                  <Phone size={21} strokeWidth={1.5} />
-
+                  <Phone size={19} strokeWidth={1.5} className="mt-0.5 text-brass" />
                   <div>
-                    <p className="text-[10px] uppercase tracking-widest text-linen/50">
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-linen/50">
                       Call Us
                     </p>
-                    <p className="mt-2 text-sm">
-                      {settings.contact_phone}
-                    </p>
+                    <p className="mt-1 text-sm">{settings.contact_phone}</p>
                   </div>
                 </a>
               )}
 
               {settings.store_address && (
-                <div className="flex items-start gap-5">
-                  <MapPin size={21} strokeWidth={1.5} />
-
+                <div className="flex items-start gap-4">
+                  <MapPin size={19} strokeWidth={1.5} className="mt-0.5 text-brass" />
                   <div>
-                    <p className="text-[10px] uppercase tracking-widest text-linen/50">
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-linen/50">
                       Find Us
                     </p>
-                    <p className="mt-2 text-sm leading-7">
-                      {settings.store_address}
-                    </p>
+                    <p className="mt-1 text-sm leading-6">{settings.store_address}</p>
                   </div>
                 </div>
               )}
             </div>
 
-            <p className="relative mt-16 border-t border-white/15 pt-6 font-heading text-xl italic text-linen/70">
+            <p className="relative mt-14 border-t border-ivory/15 pt-5 font-heading text-xl italic text-linen/75">
               Made with patience. Shared with love.
             </p>
           </div>
 
-          {/* Right Contact Form */}
-          <div className="p-7 md:col-span-3 md:p-14 lg:p-16">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.3em] text-terracotta">
-                Send Us a Message
-              </p>
+          {/* Form */}
+          <div className="p-7 sm:p-10 md:col-span-3 md:p-14">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-terracotta">
+              Send a Note
+            </p>
+            <h2 className="mt-3 font-heading text-4xl text-espresso">
+              Get in Touch.
+            </h2>
 
-              <h2 className="mt-4 font-heading text-4xl text-espresso md:text-5xl">
-                Get in Touch.
-              </h2>
-
-              <p className="mt-4 text-sm leading-7 text-taupe">
-                Fill in the details below and we'll be happy to hear from you.
-              </p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="mt-10 space-y-7">
-
-              <div className="grid gap-7 md:grid-cols-2">
+            <form onSubmit={handleSubmit} className="mt-9 space-y-6">
+              <div className="grid gap-6 sm:grid-cols-2">
                 <div>
-                  <label className="text-[10px] uppercase tracking-widest text-taupe">
+                  <label className="text-[10px] font-semibold uppercase tracking-[0.2em] text-taupe">
                     Your Name *
                   </label>
-
                   <input
                     type="text"
                     name="name"
@@ -252,15 +190,13 @@ function Contact() {
                     minLength={2}
                     maxLength={100}
                     placeholder="Enter your name"
-                    className="mt-3 w-full border-b border-taupe/40 bg-transparent py-3 text-sm text-espresso outline-none placeholder:text-taupe/60 focus:border-terracotta"
+                    className="mt-2 w-full border-b border-linen bg-transparent py-3 text-sm text-espresso outline-none transition placeholder:text-taupe/55 focus:border-terracotta"
                   />
                 </div>
-
                 <div>
-                  <label className="text-[10px] uppercase tracking-widest text-taupe">
+                  <label className="text-[10px] font-semibold uppercase tracking-[0.2em] text-taupe">
                     Email Address *
                   </label>
-
                   <input
                     type="email"
                     name="email"
@@ -269,16 +205,15 @@ function Contact() {
                     required
                     maxLength={255}
                     placeholder="your@email.com"
-                    className="mt-3 w-full border-b border-taupe/40 bg-transparent py-3 text-sm text-espresso outline-none placeholder:text-taupe/60 focus:border-terracotta"
+                    className="mt-2 w-full border-b border-linen bg-transparent py-3 text-sm text-espresso outline-none transition placeholder:text-taupe/55 focus:border-terracotta"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-[10px] uppercase tracking-widest text-taupe">
+                <label className="text-[10px] font-semibold uppercase tracking-[0.2em] text-taupe">
                   Subject *
                 </label>
-
                 <input
                   type="text"
                   name="subject"
@@ -288,15 +223,14 @@ function Contact() {
                   minLength={2}
                   maxLength={150}
                   placeholder="What is this regarding?"
-                  className="mt-3 w-full border-b border-taupe/40 bg-transparent py-3 text-sm text-espresso outline-none placeholder:text-taupe/60 focus:border-terracotta"
+                  className="mt-2 w-full border-b border-linen bg-transparent py-3 text-sm text-espresso outline-none transition placeholder:text-taupe/55 focus:border-terracotta"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] uppercase tracking-widest text-taupe">
+                <label className="text-[10px] font-semibold uppercase tracking-[0.2em] text-taupe">
                   Your Message *
                 </label>
-
                 <textarea
                   name="message"
                   value={form.message}
@@ -306,19 +240,19 @@ function Contact() {
                   maxLength={3000}
                   rows={5}
                   placeholder="Tell us how we can help..."
-                  className="mt-3 w-full resize-none border-b border-taupe/40 bg-transparent py-3 text-sm leading-7 text-espresso outline-none placeholder:text-taupe/60 focus:border-terracotta"
+                  className="mt-2 w-full resize-none border-b border-linen bg-transparent py-3 text-sm leading-7 text-espresso outline-none transition placeholder:text-taupe/55 focus:border-terracotta"
                 />
               </div>
 
               {error && (
-                <p role="alert" className="bg-red-50 p-4 text-sm text-red-700">
+                <p role="alert" className="rounded-lg bg-red-50 p-4 text-xs font-medium text-red-700">
                   {error}
                 </p>
               )}
 
               {success && (
-                <div role="status" className="flex items-center gap-3 bg-green-50 p-4 text-sm text-green-800">
-                  <CheckCircle size={19} />
+                <div role="status" className="flex items-center gap-2.5 rounded-lg bg-sage/12 p-4 text-xs font-medium text-sage">
+                  <CheckCircle size={17} />
                   Your message has been sent successfully!
                 </div>
               )}
@@ -326,41 +260,32 @@ function Contact() {
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex items-center gap-4 bg-espresso px-8 py-4 text-xs uppercase tracking-[0.15em] text-alabaster transition hover:bg-terracotta disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn-luxury inline-flex items-center gap-3 rounded-full bg-espresso px-8 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-ivory hover:bg-terracotta disabled:opacity-60"
               >
                 {loading ? (
                   <>
                     Sending...
-                    <LoaderCircle size={17} className="animate-spin" />
+                    <LoaderCircle size={16} className="animate-spin" />
                   </>
                 ) : (
                   <>
                     Send Message
-                    <Send size={16} />
+                    <Send size={15} />
                   </>
                 )}
               </button>
             </form>
           </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* Bottom Section */}
-      <section className="px-5 pb-24 text-center">
-        <p className="text-xs uppercase tracking-[0.25em] text-terracotta">
-          A Little Note
-        </p>
-
-        <h2 className="mx-auto mt-5 max-w-2xl font-heading text-4xl leading-tight text-espresso md:text-5xl">
-          Every Beautiful Thing Starts with a Conversation.
-        </h2>
-
+      <section className="px-5 pb-20 text-center">
         <Link
           to="/shop"
-          className="mt-8 inline-flex items-center gap-3 border-b border-terracotta pb-2 text-xs uppercase tracking-widest text-espresso transition hover:text-terracotta"
+          className="inline-flex items-center gap-2 border-b border-terracotta pb-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-espresso hover:text-terracotta"
         >
           Explore Our Collection
-          <ArrowUpRight size={17} />
+          <ArrowUpRight size={15} />
         </Link>
       </section>
     </main>

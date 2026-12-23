@@ -2,63 +2,93 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
-  ArrowRight,
-  ShoppingBag,
-  Minus,
-  Plus,
-  Image as ImageIcon,
-  Heart,
-  ShieldCheck,
-  PackageCheck,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
   HandHeart,
+  Heart,
+  Image as ImageIcon,
+  Minus,
+  PackageCheck,
+  Plus,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Truck,
 } from 'lucide-react'
 
-import { getProductById } from '../../services/productService'
-import { useCart } from '../../context/CartContext'
+import { getActiveProducts, getProductById } from '../../services/productService'
+import { useCart } from '../../context/useCart'
+import ProductCard from '../../components/ui/ProductCard'
+import { EditorialArtwork, Reveal } from '../../components/common/Motion'
+
+const accordions = [
+  {
+    key: 'craft',
+    title: 'Craftsmanship & Materials',
+    body: 'Thoughtfully crocheted by hand in small batches using soft, durable cotton yarn. Minor variations in texture and tension are the natural signature of genuine handmade work.',
+  },
+  {
+    key: 'care',
+    title: 'Care Instructions',
+    body: 'Spot clean gently or hand wash in cool water with mild detergent. Reshape carefully while damp and lay flat to dry away from direct harsh sunlight.',
+  },
+  {
+    key: 'shipping',
+    title: 'Shipping & Delivery',
+    body: 'Orders are carefully packed in gift-ready packaging and dispatched within 2–4 business days. Free shipping unlocks automatically above the store threshold.',
+  },
+]
 
 function ProductDetails() {
   const { id } = useParams()
   const { addToCart } = useCart()
 
   const [product, setProduct] = useState(null)
+  const [related, setRelated] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [quantity, setQuantity] = useState(1)
   const [selectedColor, setSelectedColor] = useState('')
   const [selectedSize, setSelectedSize] = useState('')
-  const [selectedImage, setSelectedImage] = useState('')
+  const [imageIndex, setImageIndex] = useState(0)
+  const [openAccordion, setOpenAccordion] = useState('craft')
 
   useEffect(() => {
     let isMounted = true
 
-    async function fetchProduct() {
+    const fetchProduct = async () => {
       try {
-        setLoading(true)
-        setError('')
-
         const data = await getProductById(id)
-
         if (!isMounted) return
 
         if (!data) {
           setProduct(null)
-          setError('This product is not available.')
+          setError('This product is currently unavailable.')
           return
         }
-
-        const productImages =
-          data.image_urls?.length > 0
-            ? data.image_urls
-            : data.image_url
-              ? [data.image_url]
-              : []
 
         setProduct(data)
         setSelectedColor(data.colors?.[0] || '')
         setSelectedSize(data.sizes?.[0] || '')
-        setSelectedImage(productImages[0] || '')
+        setImageIndex(0)
         setQuantity(1)
-      } catch (err) {
+        setError('')
+
+        // Fetch related pieces softly in background
+        getActiveProducts()
+          .then((list) => {
+            if (!isMounted || !Array.isArray(list)) return
+            const filtered = list.filter((item) => item.id !== data.id)
+            const sameCat = filtered.filter(
+              (item) => item.category === data.category
+            )
+            const combined = sameCat.length >= 4 ? sameCat : filtered
+            setRelated(combined.slice(0, 4))
+          })
+          .catch(() => {})
+      } catch {
         if (isMounted) {
           setError('Product not found or could not be loaded.')
         }
@@ -76,19 +106,17 @@ function ProductDetails() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-alabaster px-5 py-16">
-        <div className="max-w-300 mx-auto animate-pulse">
-          <div className="h-5 w-28 bg-oat rounded mb-10" />
-
-          <div className="grid md:grid-cols-2 gap-12">
-            <div className="aspect-4/5 bg-oat rounded-xl" />
-
-            <div className="space-y-6 py-5">
-              <div className="h-4 w-36 bg-oat rounded" />
-              <div className="h-12 w-3/4 bg-oat rounded" />
-              <div className="h-7 w-32 bg-oat rounded" />
-              <div className="h-20 w-full bg-oat rounded" />
-              <div className="h-12 w-full bg-oat rounded" />
+      <main className="min-h-screen bg-alabaster px-4 py-10 sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-6xl">
+          <div className="skeleton-shimmer mb-8 h-4 w-32 rounded" />
+          <div className="grid gap-10 md:grid-cols-2 lg:gap-16">
+            <div className="skeleton-shimmer aspect-[4/5] w-full rounded-sm" />
+            <div className="space-y-5 py-2">
+              <div className="skeleton-shimmer h-3 w-28 rounded" />
+              <div className="skeleton-shimmer h-12 w-3/4 rounded" />
+              <div className="skeleton-shimmer h-7 w-32 rounded" />
+              <div className="skeleton-shimmer h-24 w-full rounded" />
+              <div className="skeleton-shimmer h-12 w-full rounded-full" />
             </div>
           </div>
         </div>
@@ -98,22 +126,19 @@ function ProductDetails() {
 
   if (error || !product) {
     return (
-      <main className="min-h-screen flex flex-col items-center justify-center bg-alabaster px-5">
-        <ImageIcon size={48} className="text-taupe/40 mb-5" />
-
-        <h1 className="font-heading text-3xl text-espresso">
+      <main className="flex min-h-[70vh] flex-col items-center justify-center bg-alabaster px-5 text-center">
+        <ImageIcon size={44} className="mb-5 text-taupe/40" strokeWidth={1.2} />
+        <h1 className="font-heading text-3xl text-espresso sm:text-4xl">
           Product Not Found
         </h1>
-
-        <p className="text-taupe mt-3 text-center">
+        <p className="mt-3 max-w-sm text-sm text-taupe">
           {error || 'This product is not available right now.'}
         </p>
-
         <Link
           to="/shop"
-          className="mt-7 inline-flex items-center gap-2 bg-espresso text-white px-6 py-3 rounded-full text-sm hover:bg-terracotta transition"
+          className="btn-luxury mt-7 inline-flex items-center gap-2 rounded-full bg-espresso px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory hover:bg-terracotta"
         >
-          <ArrowLeft size={16} />
+          <ArrowLeft size={15} />
           Back to Shop
         </Link>
       </main>
@@ -121,29 +146,35 @@ function ProductDetails() {
   }
 
   const images =
-    product.image_urls?.length > 0
-      ? product.image_urls
+    Array.isArray(product.image_urls) && product.image_urls.length > 0
+      ? product.image_urls.filter(Boolean)
       : product.image_url
         ? [product.image_url]
         : []
 
+  const activeImage = images[imageIndex] || images[0] || ''
   const price = Number(product.price || 0)
-
   const originalPrice = Number(
     product.original_price ?? product.originalPrice ?? 0
   )
-
-  const colors = product.colors || []
-  const sizes = product.sizes || []
+  const colors = Array.isArray(product.colors) ? product.colors : []
+  const sizes = Array.isArray(product.sizes) ? product.sizes : []
   const stock = Math.max(0, Number(product.stock || 0))
-
   const discount =
     originalPrice > price
       ? Math.round(((originalPrice - price) / originalPrice) * 100)
       : 0
 
+  const goPrevImage = () => {
+    setImageIndex((prev) => (prev - 1 + images.length) % images.length)
+  }
+
+  const goNextImage = () => {
+    setImageIndex((prev) => (prev + 1) % images.length)
+  }
+
   const handleAddToCart = () => {
-    if (stock < 1 || quantity < 1 || quantity > stock) return
+    if (stock < 1 || quantity < 1) return
 
     const cartProduct = {
       ...product,
@@ -152,332 +183,426 @@ function ProductDetails() {
       craftHours: product.craft_hours || 0,
       color: selectedColor,
       size: selectedSize,
-      id: `${product.id}-${selectedColor}-${selectedSize}`,
       originalProductId: product.id,
+      stock,
     }
 
-    for (let i = 0; i < quantity; i++) {
-      addToCart(cartProduct)
-    }
-
-    setQuantity(1)
+    const added = addToCart(cartProduct, Math.min(quantity, stock))
+    if (added) setQuantity(1)
   }
 
   return (
-    <main className="min-h-screen bg-alabaster">
-
-      {/* Top Navigation */}
-      <section className="px-5 md:px-10 pt-8">
-        <div className="max-w-300 mx-auto">
-          <Link
-            to="/shop"
-            className="inline-flex items-center gap-2 text-sm text-taupe hover:text-terracotta transition"
-          >
-            <ArrowLeft size={16} />
-            Back to Collection
+    <main className="page-enter min-h-screen bg-alabaster pb-24 md:pb-12">
+      {/* Breadcrumb */}
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 md:pt-8 lg:px-10">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-taupe">
+          <Link to="/" className="transition hover:text-espresso">
+            Home
           </Link>
+          <span>/</span>
+          <Link to="/shop" className="transition hover:text-espresso">
+            Shop
+          </Link>
+          {product.category && (
+            <>
+              <span>/</span>
+              <Link
+                to={`/shop/${product.category}`}
+                className="transition hover:text-espresso"
+              >
+                {product.category.replaceAll('-', ' ')}
+              </Link>
+            </>
+          )}
         </div>
-      </section>
+      </div>
 
-      {/* Product Section */}
-      <section className="px-5 md:px-10 py-10 md:py-16">
-        <div className="max-w-300 mx-auto grid md:grid-cols-2 gap-12 lg:gap-20">
-
-          {/* Product Gallery */}
-          <div className="animate-slide-left">
-
-            <div className="relative aspect-4/5 overflow-hidden rounded-xl bg-oat">
-
-              {selectedImage ? (
+      {/* Main Product Layout */}
+      <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-10 lg:px-10">
+        <div className="grid gap-8 md:grid-cols-12 md:gap-10 lg:gap-16">
+          {/* Gallery Column */}
+          <div className="min-w-0 md:col-span-6 lg:col-span-7">
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-oat shadow-[0_24px_50px_-30px_rgba(31,26,23,0.35)]">
+              {activeImage ? (
                 <img
-                  src={selectedImage}
+                  key={activeImage}
+                  src={activeImage}
                   alt={product.name}
-                  className="w-full h-full object-cover transition duration-700"
+                  className="animate-fade-in h-full w-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-taupe/40">
-                  <ImageIcon size={65} strokeWidth={1} />
-                  <span className="text-xs uppercase tracking-widest">
-                    Product Image
+                <EditorialArtwork
+                  variant={
+                    product.category === 'accessories'
+                      ? 'accessories'
+                      : product.category === 'home-decor'
+                        ? 'decor'
+                        : 'bags'
+                  }
+                  label={product.name}
+                  sublabel="Handcrafted by Kalon"
+                />
+              )}
+
+              {/* Badges */}
+              <div className="absolute left-3 top-3 flex flex-col gap-1.5 sm:left-4 sm:top-4">
+                {discount > 0 && (
+                  <span className="w-fit rounded-full bg-terracotta px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-ivory">
+                    Save {discount}%
                   </span>
-                </div>
-              )}
+                )}
+                {product.is_new && (
+                  <span className="inline-flex w-fit items-center gap-1 rounded-full bg-sage px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-ivory">
+                    <Sparkles size={10} />
+                    New
+                  </span>
+                )}
+              </div>
 
-              {discount > 0 && (
-                <span className="absolute top-5 left-5 bg-terracotta text-white text-xs tracking-wider px-4 py-2 rounded-full">
-                  {discount}% OFF
-                </span>
-              )}
-
-              <span className="absolute top-5 right-5 bg-ivory/95 text-espresso text-[10px] uppercase tracking-widest px-4 py-2 rounded-full">
+              <span className="absolute right-3 top-3 rounded-full bg-ivory/92 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-espresso backdrop-blur-sm sm:right-4 sm:top-4">
                 Handmade
               </span>
+
+              {/* Prev / Next Controls on Multi-Image Gallery */}
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={goPrevImage}
+                    aria-label="Previous image"
+                    className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-ivory/90 text-espresso shadow-md backdrop-blur-sm transition hover:bg-espresso hover:text-ivory"
+                  >
+                    <ChevronLeft size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={goNextImage}
+                    aria-label="Next image"
+                    className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-ivory/90 text-espresso shadow-md backdrop-blur-sm transition hover:bg-espresso hover:text-ivory"
+                  >
+                    <ChevronRight size={18} />
+                  </button>
+
+                  <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-espresso/75 px-3 py-1 text-[10px] font-medium tracking-[0.18em] text-ivory backdrop-blur-sm">
+                    {imageIndex + 1} / {images.length}
+                  </span>
+                </>
+              )}
             </div>
 
-            {/* Thumbnail Images */}
+            {/* Thumbnails — Swipeable Row on Mobile, Grid on Desktop */}
             {images.length > 1 && (
-              <div className="grid grid-cols-4 gap-3 mt-4">
-                {images.map((image, index) => (
+              <div className="no-scrollbar mt-3 flex gap-2.5 overflow-x-auto pb-1 sm:mt-4 sm:grid sm:grid-cols-5 sm:gap-3 sm:overflow-visible">
+                {images.map((image, idx) => (
                   <button
-                    key={`${image}-${index}`}
+                    key={`${image}-${idx}`}
                     type="button"
-                    onClick={() => setSelectedImage(image)}
-                    aria-label={`View product image ${index + 1}`}
-                    aria-pressed={selectedImage === image}
-                    className={`aspect-square rounded-lg overflow-hidden border-2 transition ${
-                      selectedImage === image
-                        ? 'border-espresso'
-                        : 'border-transparent hover:border-linen'
+                    onClick={() => setImageIndex(idx)}
+                    aria-label={`View image ${idx + 1}`}
+                    aria-pressed={idx === imageIndex}
+                    className={`aspect-square w-[72px] shrink-0 overflow-hidden rounded-sm border-2 transition sm:w-auto ${
+                      idx === imageIndex
+                        ? 'border-espresso shadow-sm'
+                        : 'border-transparent opacity-75 hover:opacity-100'
                     }`}
                   >
                     <img
                       src={image}
-                      alt={`${product.name} view ${index + 1}`}
-                      className="w-full h-full object-cover hover:scale-105 transition duration-500"
+                      alt={`${product.name} preview ${idx + 1}`}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
                     />
                   </button>
                 ))}
               </div>
             )}
-
-            <p className="text-xs text-taupe mt-5 text-center tracking-wide">
-              Every piece has its own little handmade story.
-            </p>
           </div>
 
-          {/* Product Information */}
-          <div className="animate-slide-right">
+          {/* Buy Panel Column (Sticky on Desktop) */}
+          <div className="min-w-0 md:col-span-6 lg:col-span-5">
+            <div className="md:sticky md:top-28">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-terracotta">
+                {product.category
+                  ? product.category.replaceAll('-', ' ')
+                  : 'The Kalon Collection'}
+              </p>
 
-            <p className="text-xs tracking-[0.25em] text-terracotta uppercase mb-5">
-              THE KALON COLLECTION
-            </p>
+              <h1 className="mt-3 font-heading text-3xl font-normal leading-[1.08] text-espresso sm:text-4xl lg:text-5xl">
+                {product.name}
+              </h1>
 
-            <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl leading-tight text-espresso">
-              {product.name}
-            </h1>
-
-            <div className="flex flex-wrap items-center gap-4 mt-7">
-
-              <span className="text-2xl font-semibold text-espresso">
-                ₹{price.toLocaleString('en-IN')}
-              </span>
-
-              {originalPrice > price && (
-                <span className="text-lg text-taupe line-through">
-                  ₹{originalPrice.toLocaleString('en-IN')}
-                </span>
-              )}
-
-              {discount > 0 && (
-                <span className="text-xs text-terracotta font-semibold">
-                  Save {discount}%
-                </span>
-              )}
-            </div>
-
-            <div className="w-16 h-px bg-terracotta my-7" />
-
-            <p className="text-taupe leading-8 text-sm md:text-base">
-              {product.description ||
-                'A beautiful handmade crochet creation, thoughtfully crafted to bring a little happiness to your everyday.'}
-            </p>
-
-            {/* Colour Selection */}
-            {colors.length > 0 && (
-              <div className="mt-9">
-
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-sm font-semibold text-espresso">
-                    Choose Colour
-                  </h3>
-
-                  <span className="text-xs text-taupe">
-                    {selectedColor}
+              {/* Price & Stock Pill */}
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-linen pb-5">
+                <div className="flex items-baseline gap-3">
+                  <span className="text-2xl font-bold text-espresso sm:text-[26px]">
+                    ₹{price.toLocaleString('en-IN')}
                   </span>
+                  {originalPrice > price && (
+                    <span className="text-base text-taupe line-through">
+                      ₹{originalPrice.toLocaleString('en-IN')}
+                    </span>
+                  )}
                 </div>
 
-                <div className="flex flex-wrap gap-3">
-                  {colors.map((color) => (
-                    <button
-                      key={color}
-                      type="button"
-                      onClick={() => setSelectedColor(color)}
-                      aria-pressed={selectedColor === color}
-                      className={`px-5 py-2.5 rounded-full border text-xs transition ${
-                        selectedColor === color
-                          ? 'border-espresso bg-espresso text-white'
-                          : 'border-linen text-espresso hover:border-espresso'
-                      }`}
-                    >
-                      {color}
-                    </button>
-                  ))}
-                </div>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                    stock === 0
+                      ? 'bg-red-50 text-red-700'
+                      : stock <= 5
+                        ? 'bg-terracotta/12 text-terracotta'
+                        : 'bg-sage/12 text-sage'
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      stock === 0
+                        ? 'bg-red-600'
+                        : stock <= 5
+                          ? 'bg-terracotta'
+                          : 'bg-sage'
+                    }`}
+                  />
+                  {stock === 0
+                    ? 'Out of Stock'
+                    : stock <= 5
+                      ? `Only ${stock} left`
+                      : 'In Stock'}
+                </span>
               </div>
-            )}
 
-            {/* Size Selection */}
-            {sizes.length > 0 && (
-              <div className="mt-8">
+              {/* Description */}
+              <p className="mt-5 text-sm leading-7 text-taupe sm:text-[15px]">
+                {product.description ||
+                  'A thoughtfully handcrafted crochet creation designed to bring quiet warmth and joy to your everyday moments.'}
+              </p>
 
-                <h3 className="text-sm font-semibold text-espresso mb-4">
-                  Choose Size
-                </h3>
-
-                <div className="flex flex-wrap gap-3">
-                  {sizes.map((size) => (
-                    <button
-                      key={size}
-                      type="button"
-                      onClick={() => setSelectedSize(size)}
-                      aria-pressed={selectedSize === size}
-                      className={`min-w-12 px-4 py-2.5 rounded-full border text-xs transition ${
-                        selectedSize === size
-                          ? 'border-espresso bg-espresso text-white'
-                          : 'border-linen text-espresso hover:border-espresso'
-                      }`}
-                    >
-                      {size}
-                    </button>
-                  ))}
+              {/* Color Selector */}
+              {colors.length > 0 && (
+                <div className="mt-6">
+                  <div className="mb-2.5 flex items-center justify-between text-xs">
+                    <span className="font-semibold uppercase tracking-[0.16em] text-espresso">
+                      Colour
+                    </span>
+                    <span className="text-taupe">{selectedColor}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {colors.map((color) => (
+                      <button
+                        key={color}
+                        type="button"
+                        onClick={() => setSelectedColor(color)}
+                        aria-pressed={selectedColor === color}
+                        className={`rounded-full border px-4 py-2 text-xs font-medium transition ${
+                          selectedColor === color
+                            ? 'border-espresso bg-espresso text-ivory'
+                            : 'border-linen bg-ivory text-cocoa hover:border-espresso'
+                        }`}
+                      >
+                        {color}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Quantity */}
-            <div className="mt-9">
+              {/* Size Selector */}
+              {sizes.length > 0 && (
+                <div className="mt-5">
+                  <div className="mb-2.5 flex items-center justify-between text-xs">
+                    <span className="font-semibold uppercase tracking-[0.16em] text-espresso">
+                      Size
+                    </span>
+                    <span className="text-taupe">{selectedSize}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {sizes.map((size) => (
+                      <button
+                        key={size}
+                        type="button"
+                        onClick={() => setSelectedSize(size)}
+                        aria-pressed={selectedSize === size}
+                        className={`min-w-[52px] rounded-full border px-4 py-2 text-xs font-medium transition ${
+                          selectedSize === size
+                            ? 'border-espresso bg-espresso text-ivory'
+                            : 'border-linen bg-ivory text-cocoa hover:border-espresso'
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-              <h3 className="text-sm font-semibold text-espresso mb-4">
-                Quantity
-              </h3>
-
-              <div className="flex items-center justify-between border border-linen rounded-full w-36 px-2 py-1">
+              {/* Quantity & Desktop CTA */}
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-stretch">
+                <div className="flex h-12 w-36 shrink-0 items-center justify-between rounded-full border border-linen bg-ivory px-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    disabled={quantity <= 1 || stock === 0}
+                    aria-label="Decrease quantity"
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-espresso transition hover:bg-oat disabled:opacity-30"
+                  >
+                    <Minus size={14} />
+                  </button>
+                  <span className="text-sm font-semibold text-espresso">
+                    {quantity}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.min(stock, q + 1))}
+                    disabled={quantity >= stock || stock === 0}
+                    aria-label="Increase quantity"
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-espresso transition hover:bg-oat disabled:opacity-30"
+                  >
+                    <Plus size={14} />
+                  </button>
+                </div>
 
                 <button
                   type="button"
-                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  disabled={quantity <= 1}
-                  aria-label="Decrease quantity"
-                  className="p-2.5 text-espresso hover:text-terracotta disabled:opacity-30"
+                  onClick={handleAddToCart}
+                  disabled={stock < 1}
+                  className="btn-luxury flex h-12 flex-1 items-center justify-center gap-2.5 rounded-full bg-espresso px-6 text-xs font-semibold uppercase tracking-[0.18em] text-ivory hover:bg-terracotta disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <Minus size={15} />
+                  <ShoppingBag size={16} />
+                  {stock > 0 ? 'Add to Bag' : 'Out of Stock'}
                 </button>
+              </div>
 
-                <span className="text-sm font-medium text-espresso">
-                  {quantity}
+              {/* Craft Meta Strip */}
+              <div className="mt-7 grid grid-cols-3 gap-2 rounded-sm border border-linen bg-ivory p-4 text-center">
+                <div>
+                  <HandHeart size={18} strokeWidth={1.5} className="mx-auto text-terracotta" />
+                  <p className="mt-1.5 text-[10px] font-medium text-cocoa">
+                    Handmade
+                  </p>
+                </div>
+                <div className="border-x border-linen px-1">
+                  <Clock size={18} strokeWidth={1.5} className="mx-auto text-terracotta" />
+                  <p className="mt-1.5 text-[10px] font-medium text-cocoa">
+                    {product.craft_hours || 4}h Crafted
+                  </p>
+                </div>
+                <div>
+                  <PackageCheck size={18} strokeWidth={1.5} className="mx-auto text-terracotta" />
+                  <p className="mt-1.5 text-[10px] font-medium text-cocoa">
+                    Gift Packed
+                  </p>
+                </div>
+              </div>
+
+              {/* Trust Badges */}
+              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-taupe">
+                <span className="inline-flex items-center gap-1.5">
+                  <Truck size={14} className="text-sage" />
+                  Cash on Delivery available
                 </span>
-
-                <button
-                  type="button"
-                  onClick={() => setQuantity(Math.min(stock, quantity + 1))}
-                  disabled={quantity >= stock}
-                  aria-label="Increase quantity"
-                  className="p-2.5 text-espresso hover:text-terracotta disabled:opacity-30"
-                >
-                  <Plus size={15} />
-                </button>
-
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck size={14} className="text-sage" />
+                  Quality inspected
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Heart size={14} className="text-terracotta" />
+                  Small batch
+                </span>
               </div>
 
-              <p className="text-xs text-taupe mt-3">
-                {stock > 0 ? `${stock} pieces available` : 'Currently out of stock'}
-              </p>
+              {/* Accordions */}
+              <div className="mt-7 divide-y divide-linen border-y border-linen">
+                {accordions.map((item) => {
+                  const isOpen = openAccordion === item.key
+                  return (
+                    <div key={item.key}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenAccordion(isOpen ? '' : item.key)
+                        }
+                        aria-expanded={isOpen}
+                        className="flex w-full items-center justify-between py-4 text-left text-xs font-semibold uppercase tracking-[0.16em] text-espresso transition hover:text-terracotta"
+                      >
+                        {item.title}
+                        <ChevronDown
+                          size={16}
+                          className={`transition-transform duration-300 ${
+                            isOpen ? 'rotate-180 text-terracotta' : ''
+                          }`}
+                        />
+                      </button>
+                      <div
+                        className={`overflow-hidden transition-all duration-300 ${
+                          isOpen ? 'max-h-40 pb-4 opacity-100' : 'max-h-0 opacity-0'
+                        }`}
+                      >
+                        <p className="text-xs leading-6 text-taupe">
+                          {item.body}
+                        </p>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
             </div>
-
-            {/* Add to Cart */}
-            <button
-              type="button"
-              onClick={handleAddToCart}
-              disabled={stock < 1}
-              className="premium-button w-full mt-8 bg-espresso text-white py-4 px-6 rounded-full flex items-center justify-center gap-3 text-sm tracking-wide hover:bg-terracotta transition disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ShoppingBag size={18} />
-              {stock > 0 ? 'Add to Bag' : 'Out of Stock'}
-              {stock > 0 && <ArrowRight size={17} />}
-            </button>
-
-            <Link
-              to="/shop"
-              className="mt-4 flex items-center justify-center gap-2 text-sm text-taupe hover:text-terracotta transition py-2"
-            >
-              Continue Exploring
-              <ArrowRight size={15} />
-            </Link>
-
-            {/* Product Benefits */}
-            <div className="grid grid-cols-3 gap-3 mt-10 border-t border-linen pt-7">
-
-              <div className="text-center">
-                <HandHeart
-                  size={22}
-                  strokeWidth={1.4}
-                  className="mx-auto text-terracotta"
-                />
-                <p className="text-[10px] md:text-xs text-taupe mt-3">
-                  Handmade
-                </p>
-              </div>
-
-              <div className="text-center">
-                <PackageCheck
-                  size={22}
-                  strokeWidth={1.4}
-                  className="mx-auto text-terracotta"
-                />
-                <p className="text-[10px] md:text-xs text-taupe mt-3">
-                  Carefully Packed
-                </p>
-              </div>
-
-              <div className="text-center">
-                <ShieldCheck
-                  size={22}
-                  strokeWidth={1.4}
-                  className="mx-auto text-terracotta"
-                />
-                <p className="text-[10px] md:text-xs text-taupe mt-3">
-                  Quality Focused
-                </p>
-              </div>
-
-            </div>
-
-            {/* Additional Information */}
-            <div className="mt-8 bg-oat/60 rounded-xl p-5">
-
-              <div className="flex items-center gap-2 text-espresso">
-                <Heart size={16} className="text-terracotta" />
-                <h3 className="text-sm font-semibold">
-                  Made with Love
-                </h3>
-              </div>
-
-              <p className="text-xs text-taupe leading-6 mt-3">
-                Each Kalon piece is thoughtfully handcrafted. Small details
-                and careful finishing make every creation special.
-              </p>
-
-              <div className="border-t border-linen mt-4 pt-4">
-                <div className="flex justify-between text-xs text-taupe">
-                  <span>Crafting Time</span>
-                  <span className="text-espresso font-medium">
-                    {product.craft_hours || 0} hours
-                  </span>
-                </div>
-
-                <div className="flex justify-between text-xs text-taupe mt-3">
-                  <span>Availability</span>
-                  <span className="text-espresso font-medium">
-                    {stock > 0 ? 'In Stock' : 'Out of Stock'}
-                  </span>
-                </div>
-              </div>
-
-            </div>
-
           </div>
         </div>
       </section>
+
+      {/* Related Pieces */}
+      {related.length > 0 && (
+        <section className="mt-8 border-t border-linen bg-ivory px-4 py-16 sm:px-6 lg:px-10">
+          <div className="mx-auto max-w-6xl">
+            <Reveal className="mb-8 flex items-end justify-between">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-terracotta">
+                  You May Also Love
+                </p>
+                <h2 className="mt-2 font-heading text-3xl text-espresso sm:text-4xl">
+                  More from <span className="italic">Kalon</span>
+                </h2>
+              </div>
+              <Link
+                to="/shop"
+                className="border-b border-espresso pb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-espresso hover:border-terracotta hover:text-terracotta"
+              >
+                View All
+              </Link>
+            </Reveal>
+
+            <div className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
+              {related.map((item, idx) => (
+                <Reveal key={item.id} delay={idx * 80}>
+                  <ProductCard product={item} />
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Mobile Sticky Bottom Add-to-Bag Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-linen bg-ivory/95 px-4 py-3 shadow-[0_-10px_30px_-15px_rgba(31,26,23,0.22)] backdrop-blur-lg md:hidden">
+        <div className="mx-auto flex max-w-lg items-center gap-3">
+          <div className="min-w-0 shrink-0">
+            <p className="text-[10px] uppercase tracking-[0.12em] text-taupe">
+              Price
+            </p>
+            <p className="text-base font-bold text-espresso">
+              ₹{(price * quantity).toLocaleString('en-IN')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={stock < 1}
+            className="btn-luxury flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-espresso px-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory hover:bg-terracotta disabled:opacity-50"
+          >
+            <ShoppingBag size={15} />
+            {stock > 0 ? 'Add to Bag' : 'Out of Stock'}
+          </button>
+        </div>
+      </div>
     </main>
   )
 }

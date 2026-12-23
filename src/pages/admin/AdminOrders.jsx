@@ -101,7 +101,26 @@ function AdminOrders() {
   }
 
   useEffect(() => {
-    fetchOrders()
+    let active = true
+
+    supabase
+      .from('orders')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .then(({ data, error: fetchError }) => {
+        if (!active) return
+        if (fetchError) {
+          setError(fetchError.message)
+        } else {
+          setOrders(data || [])
+          setError('')
+        }
+        setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
   }, [])
 
   const filteredOrders = useMemo(() => {

@@ -45,7 +45,27 @@ function AdminAnalytics() {
   }
 
   useEffect(() => {
-    fetchAnalytics()
+    let active = true
+
+    supabase
+      .from('orders')
+      .select('id, total, subtotal, shipping_fee, status, payment_status, created_at')
+      .order('created_at', { ascending: false })
+      .then(({ data, error: fetchError }) => {
+        if (!active) return
+        if (fetchError) {
+          setError(fetchError.message)
+          setOrders([])
+        } else {
+          setOrders(data || [])
+          setError('')
+        }
+        setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
   }, [])
 
   const stats = useMemo(() => {

@@ -1,13 +1,7 @@
-
-import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  BookOpen,
-  Clock3,
-} from 'lucide-react'
-import { supabase } from '../services/supabase'
+import { ArrowLeft, ArrowUpRight, BookOpen, Clock3 } from 'lucide-react'
+import { useStoreSettings } from '../context/useStoreSettings'
+import { Reveal, SafeImage } from '../components/common/Motion'
 
 const articles = [
   {
@@ -17,27 +11,28 @@ const articles = [
     date: 'DECEMBER 15, 2026',
     readTime: '5 MIN READ',
     imageKey: 'journal_featured_image_url',
+    variant: 'bags',
     intro:
-      'Every stitch carries time, care and creativity. Handmade crochet is more than a beautiful object. It is a reflection of patience, imagination and the love that goes into creating something special.',
+      'Every stitch carries time, care and creativity. Handmade crochet is more than a beautiful object — it is a reflection of patience, imagination and the love that goes into creating something lasting.',
     sections: [
       {
         heading: 'The Beauty of Creating Slowly',
         paragraphs: [
-          'In a world where everything moves quickly, handmade crafts remind us to slow down. Every stitch takes attention, every pattern needs patience and every finished creation carries a little piece of the person who made it.',
+          'In a world where everything moves quickly, handmade crafts remind us to slow down. Every stitch takes attention, every pattern needs patience, and every finished creation carries a little piece of the person who made it.',
           'Crochet is not simply about making something useful. It is about enjoying the process and appreciating the small details along the way.',
         ],
       },
       {
         heading: 'Made with Care, Made to Be Loved',
         paragraphs: [
-          'Unlike mass-produced products, handmade creations have their own personality. Small details, thoughtful colours and carefully chosen patterns make every piece feel special.',
+          'Unlike mass-produced products, handmade creations have their own personality. Small details, thoughtful colours, and carefully chosen patterns make every piece feel special.',
           'Whether it is a cosy accessory or a decorative piece for your home, handmade crochet brings warmth and character into everyday life.',
         ],
       },
       {
         heading: 'A Little More Meaning in Everyday Life',
         paragraphs: [
-          'Choosing handmade means appreciating the time, skill and effort behind an object. It is a way to bring creativity into our homes and support thoughtful craftsmanship.',
+          'Choosing handmade means appreciating the time, skill, and effort behind an object. It is a way to bring creativity into our homes and support thoughtful craftsmanship.',
           'At Kalon, we believe the most beautiful things are often the ones made with patience and care.',
         ],
       },
@@ -50,6 +45,7 @@ const articles = [
     date: 'DECEMBER 12, 2026',
     readTime: '4 MIN READ',
     imageKey: 'journal_story_1_image_url',
+    variant: 'bags',
     intro:
       'Discover why handmade creations bring warmth, meaning and personality into our everyday lives. Sometimes the simplest things make life feel a little more special.',
     sections: [
@@ -83,6 +79,7 @@ const articles = [
     date: 'DECEMBER 08, 2026',
     readTime: '5 MIN READ',
     imageKey: 'journal_story_2_image_url',
+    variant: 'accessories',
     intro:
       'Curious about crochet? Discover the basics of this creative craft and learn why making something with your own hands can be such a rewarding experience.',
     sections: [
@@ -116,6 +113,7 @@ const articles = [
     date: 'DECEMBER 02, 2026',
     readTime: '4 MIN READ',
     imageKey: 'journal_story_3_image_url',
+    variant: 'decor',
     intro:
       'A home becomes special through the little details that reflect who we are. Thoughtfully handmade pieces can bring warmth and personality into our favourite spaces.',
     sections: [
@@ -146,242 +144,169 @@ const articles = [
 
 function JournalDetails() {
   const { id } = useParams()
-  const [images, setImages] = useState({})
-  
+  const { settings } = useStoreSettings()
   const article = articles.find((item) => item.id === id)
-
-  useEffect(() => {
-    async function loadImages() {
-      const { data, error } = await supabase
-        .from('store_settings')
-        .select(
-          'journal_featured_image_url, journal_story_1_image_url, journal_story_2_image_url, journal_story_3_image_url'
-        )
-        .eq('id', 1)
-        .single()
-
-      if (!error && data) {
-        setImages(data)
-      }
-    }
-
-    loadImages()
-  }, [])
 
   if (!article) {
     return (
       <main className="flex min-h-[70vh] flex-col items-center justify-center bg-alabaster px-5 text-center">
-        <BookOpen size={42} className="text-terracotta" />
-
-        <h1 className="mt-6 font-heading text-4xl text-espresso">
+        <BookOpen size={40} className="text-terracotta" strokeWidth={1.3} />
+        <h1 className="mt-5 font-heading text-4xl text-espresso">
           Story Not Found
         </h1>
-
         <p className="mt-3 text-sm text-taupe">
           Sorry, this journal story could not be found.
         </p>
-
         <Link
           to="/journal"
-          className="mt-7 inline-flex items-center gap-2 bg-espresso px-7 py-4 text-xs uppercase tracking-widest text-alabaster transition hover:bg-terracotta"
+          className="btn-luxury mt-7 inline-flex items-center gap-2 rounded-full bg-espresso px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory hover:bg-terracotta"
         >
-          <ArrowLeft size={16} />
+          <ArrowLeft size={15} />
           Back to Journal
         </Link>
       </main>
     )
   }
 
-  const imageUrl = images[article.imageKey]?.trim()
-
-  const relatedArticles = articles.filter(
-    (item) => item.id !== article.id
-  ).slice(0, 2)
+  const relatedArticles = articles
+    .filter((item) => item.id !== article.id)
+    .slice(0, 2)
 
   return (
-    <main className="min-h-screen bg-alabaster">
-      {/* Article Header */}
-      <section className="px-5 pb-14 pt-16 md:pb-20 md:pt-24">
+    <main className="page-enter min-h-screen bg-alabaster">
+      {/* Header */}
+      <section className="px-4 pb-12 pt-12 sm:px-6 md:pb-16 md:pt-16 lg:px-10">
         <div className="mx-auto max-w-4xl">
           <Link
             to="/journal"
-            className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-taupe transition hover:text-terracotta"
+            className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-taupe transition hover:text-terracotta"
           >
-            <ArrowLeft size={16} />
+            <ArrowLeft size={14} />
             Back to Journal
           </Link>
 
-          <p className="mt-12 text-xs uppercase tracking-[0.25em] text-terracotta">
+          <p className="mt-10 text-[10px] font-semibold uppercase tracking-[0.28em] text-terracotta">
             {article.category}
           </p>
 
-          <h1 className="mt-5 font-heading text-4xl leading-tight text-espresso md:text-6xl">
+          <h1 className="mt-4 font-heading text-4xl font-normal leading-tight text-espresso sm:text-5xl md:text-6xl">
             {article.title}
           </h1>
 
-          <div className="mt-7 flex flex-wrap items-center gap-5 text-[10px] tracking-widest text-taupe">
+          <div className="mt-6 flex flex-wrap items-center gap-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-taupe">
             <span>{article.date}</span>
-
             <span className="h-1 w-1 rounded-full bg-terracotta" />
-
-            <span className="inline-flex items-center gap-2">
-              <Clock3 size={13} />
+            <span className="inline-flex items-center gap-1.5">
+              <Clock3 size={12} />
               {article.readTime}
             </span>
           </div>
         </div>
       </section>
 
-      {/* Featured Image */}
-      <section className="px-5">
-        <div className="mx-auto max-w-6xl">
-          <div className="flex aspect-video items-center justify-center overflow-hidden bg-oat">
-            {imageUrl ? (
-              <img
-                src={imageUrl}
-                alt={article.title}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="text-center">
-                <BookOpen
-                  size={44}
-                  className="mx-auto text-terracotta"
-                />
-                <p className="mt-4 font-heading text-3xl text-espresso">
-                  Made with patience.
-                </p>
-              </div>
-            )}
+      {/* Hero Visual */}
+      <section className="px-4 sm:px-6 lg:px-10">
+        <Reveal variant="curtain" className="mx-auto max-w-5xl">
+          <div className="aspect-[16/9] overflow-hidden rounded-sm bg-oat">
+            <SafeImage
+              src={settings[article.imageKey]}
+              alt={article.title}
+              fallbackVariant={article.variant}
+              fallbackLabel="Kalon Journal"
+              fallbackSublabel={article.category}
+              className="h-full w-full object-cover"
+            />
           </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* Article Content */}
-      <section className="px-5 py-20 md:py-28">
+      {/* Body */}
+      <section className="px-4 py-16 sm:px-6 md:py-24 lg:px-10">
         <div className="mx-auto max-w-3xl">
-          <p className="border-l-2 border-terracotta pl-6 font-heading text-2xl leading-relaxed text-espresso md:text-3xl">
+          <p className="border-l-2 border-terracotta pl-6 font-heading text-2xl italic leading-relaxed text-espresso sm:text-3xl">
             {article.intro}
           </p>
 
           <div className="mt-14 space-y-12">
             {article.sections.map((section, index) => (
-              <div key={section.heading}>
-                <p className="text-xs tracking-[0.2em] text-terracotta">
+              <Reveal key={section.heading}>
+                <p className="text-[10px] font-semibold tracking-[0.24em] text-terracotta">
                   0{index + 1}
                 </p>
-
-                <h2 className="mt-3 font-heading text-3xl text-espresso md:text-4xl">
+                <h2 className="mt-2 font-heading text-3xl text-espresso sm:text-4xl">
                   {section.heading}
                 </h2>
-
-                <div className="mt-5 space-y-5">
-                  {section.paragraphs.map((paragraph, paragraphIndex) => (
+                <div className="mt-4 space-y-4">
+                  {section.paragraphs.map((paragraph, pIdx) => (
                     <p
-                      key={paragraphIndex}
-                      className="text-sm leading-8 text-taupe md:text-base"
+                      key={pIdx}
+                      className="text-sm leading-8 text-taupe sm:text-[15px]"
                     >
                       {paragraph}
                     </p>
                   ))}
                 </div>
-              </div>
+              </Reveal>
             ))}
           </div>
 
-          <div className="mt-16 border-y border-taupe/30 py-8">
-            <p className="font-heading text-2xl text-espresso">
+          <div className="mt-16 border-y border-linen py-8">
+            <p className="font-heading text-2xl italic text-espresso">
               Made with love, made to last.
             </p>
-
-            <p className="mt-2 text-xs uppercase tracking-widest text-terracotta">
+            <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-terracotta">
               The Kalon Crochet Journal
             </p>
           </div>
         </div>
       </section>
 
-      {/* Related Stories */}
-      <section className="bg-oat px-5 py-20">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-12 flex items-end justify-between">
+      {/* Related */}
+      <section className="bg-oat/75 px-4 py-16 sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-10 flex items-end justify-between">
             <div>
-              <p className="text-xs uppercase tracking-[0.25em] text-terracotta">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-terracotta">
                 Keep Exploring
               </p>
-
-              <h2 className="mt-3 font-heading text-4xl text-espresso">
+              <h2 className="mt-2 font-heading text-3xl text-espresso sm:text-4xl">
                 Related Stories
               </h2>
             </div>
-
             <Link
               to="/journal"
-              className="hidden items-center gap-2 text-xs uppercase tracking-widest text-espresso transition hover:text-terracotta md:inline-flex"
+              className="hidden items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-espresso hover:text-terracotta sm:inline-flex"
             >
-              All Stories <ArrowUpRight size={16} />
+              All Stories <ArrowUpRight size={14} />
             </Link>
           </div>
 
-          <div className="grid gap-10 md:grid-cols-2">
+          <div className="grid gap-8 md:grid-cols-2">
             {relatedArticles.map((item) => (
-              <Link
-                key={item.id}
-                to={`/journal/${item.id}`}
-                className="group"
-              >
-                <div className="flex aspect-video items-center justify-center overflow-hidden bg-ivory">
-                  {images[item.imageKey] ? (
-                    <img
-                      src={images[item.imageKey]}
-                      alt={item.title}
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                    />
-                  ) : (
-                    <BookOpen
-                      size={38}
-                      className="text-terracotta"
-                    />
-                  )}
+              <Link key={item.id} to={`/journal/${item.id}`} className="group">
+                <div className="image-zoom aspect-[16/10] overflow-hidden rounded-sm bg-ivory">
+                  <SafeImage
+                    src={settings[item.imageKey]}
+                    alt={item.title}
+                    fallbackVariant={item.variant}
+                    fallbackLabel={item.title}
+                    fallbackSublabel={item.category}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
-
-                <p className="mt-5 text-[10px] tracking-widest text-terracotta">
+                <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-terracotta">
                   {item.category}
                 </p>
-
-                <div className="mt-2 flex items-center justify-between gap-4">
+                <div className="mt-1.5 flex items-center justify-between gap-3">
                   <h3 className="font-heading text-2xl text-espresso transition group-hover:text-terracotta">
                     {item.title}
                   </h3>
-
-                  <ArrowUpRight
-                    size={21}
-                    className="shrink-0 text-terracotta transition group-hover:-translate-y-1 group-hover:translate-x-1"
-                  />
+                  <ArrowUpRight size={18} className="shrink-0 text-terracotta" />
                 </div>
               </Link>
             ))}
           </div>
         </div>
-      </section>
-
-      {/* Bottom CTA */}
-      <section className="px-5 py-20 text-center">
-        <p className="text-xs uppercase tracking-[0.25em] text-terracotta">
-          Discover Kalon
-        </p>
-
-        <h2 className="mx-auto mt-5 max-w-2xl font-heading text-4xl leading-tight text-espresso md:text-5xl">
-          Find Something Made Just for You.
-        </h2>
-
-        <Link
-          to="/shop"
-          className="mt-8 inline-flex items-center gap-3 bg-espresso px-8 py-4 text-xs uppercase tracking-widest text-alabaster transition hover:bg-terracotta"
-        >
-          Explore Collection
-          <ArrowUpRight size={16} />
-        </Link>
       </section>
     </main>
   )

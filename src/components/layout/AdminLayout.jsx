@@ -1,22 +1,20 @@
-
 import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
-  LayoutDashboard,
-  Package,
-  ShoppingBag,
-  Users,
-  Boxes,
   ChartNoAxesCombined,
-  Settings,
-  Store,
+  LayoutDashboard,
   LogOut,
   Menu,
-  X,
-  Sparkles,
   MessageCircle,
+  Package,
+  Settings,
+  ShoppingBag,
+  Sparkles,
+  Store,
+  Users,
+  X,
 } from 'lucide-react'
-import { supabase } from '../../services/supabase'
+import { useAuth } from '../../context/useAuth'
 
 const navigation = [
   { label: 'Dashboard', path: '/admin', icon: LayoutDashboard, end: true },
@@ -24,76 +22,74 @@ const navigation = [
   { label: 'Orders', path: '/admin/orders', icon: ShoppingBag },
   { label: 'Customers', path: '/admin/customers', icon: Users },
   { label: 'Messages', path: '/admin/messages', icon: MessageCircle },
-  { label: 'Inventory', path: '/admin/products', icon: Boxes },
   { label: 'Analytics', path: '/admin/analytics', icon: ChartNoAxesCombined },
   { label: 'Settings', path: '/admin/settings', icon: Settings },
 ]
 
 function AdminLayout() {
   const navigate = useNavigate()
+  const { signOut } = useAuth()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
 
   async function handleLogout() {
     if (loggingOut) return
-
     setLoggingOut(true)
 
-    const { error } = await supabase.auth.signOut()
-
-    if (error) {
-      alert(error.message)
+    try {
+      await signOut()
+      navigate('/admin/login', { replace: true })
+    } catch (err) {
+      alert(err.message || 'Unable to sign out.')
       setLoggingOut(false)
-      return
     }
-
-    navigate('/admin/login', { replace: true })
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F6F2] text-espresso">
-
+    <div className="min-h-screen bg-[#F7F4EE] text-espresso">
       {/* Mobile Header */}
-      <header className="sticky top-0 z-40 flex items-center justify-between bg-espresso px-5 py-4 text-white lg:hidden">
-        <h1 className="font-heading text-xl">
-          Kalon <span className="text-[#C6A98B]">Crochet</span>
+      <header className="sticky top-0 z-40 flex items-center justify-between bg-espresso px-5 py-4 text-ivory lg:hidden">
+        <h1 className="font-heading text-2xl">
+          Kalon <span className="italic text-brass">Crochet</span>
         </h1>
 
         <button
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="rounded-lg p-2 hover:bg-white/10"
+          type="button"
+          onClick={() => setSidebarOpen((o) => !o)}
+          className="rounded-lg p-2 hover:bg-ivory/10"
+          aria-label="Toggle admin sidebar"
         >
-          {sidebarOpen ? <X size={23} /> : <Menu size={23} />}
+          {sidebarOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </header>
 
       {/* Mobile Overlay */}
       {sidebarOpen && (
         <button
+          type="button"
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] lg:hidden"
           aria-label="Close sidebar"
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-65 flex-col bg-espresso text-white transition-transform duration-300 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-espresso text-ivory transition-transform duration-300 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } lg:translate-x-0`}
       >
-        <div className="border-b border-white/10 px-7 py-7">
-          <h1 className="font-heading text-2xl">
-            Kalon <span className="text-[#C6A98B]">Crochet</span>
+        <div className="border-b border-ivory/10 px-7 py-7">
+          <h1 className="font-heading text-3xl leading-none">
+            Kalon <span className="italic text-brass">Crochet</span>
           </h1>
-
-          <p className="mt-2 text-[10px] uppercase tracking-[3px] text-[#B9A99A]">
+          <p className="mt-2 text-[9px] font-semibold uppercase tracking-[0.28em] text-linen/60">
             Store Administration
           </p>
         </div>
 
-        <div className="px-5 pt-8">
-          <p className="mb-4 px-3 text-[10px] font-semibold uppercase tracking-[2px] text-[#93877D]">
+        <div className="px-4 pt-7">
+          <p className="mb-3 px-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-linen/45">
             Workspace
           </p>
 
@@ -108,14 +104,14 @@ function AdminLayout() {
                   end={item.end}
                   onClick={() => setSidebarOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition ${
+                    `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition ${
                       isActive
-                        ? 'bg-[#C6A98B] font-semibold text-espresso'
-                        : 'text-[#D7CCC1] hover:bg-white/10 hover:text-white'
+                        ? 'bg-brass font-semibold text-espresso shadow-sm'
+                        : 'text-linen/80 hover:bg-ivory/10 hover:text-ivory'
                     }`
                   }
                 >
-                  <Icon size={18} />
+                  <Icon size={17} />
                   {item.label}
                 </NavLink>
               )
@@ -123,61 +119,57 @@ function AdminLayout() {
           </nav>
         </div>
 
-        <div className="mt-auto p-5">
-          <div className="mb-4 rounded-2xl border border-white/10 bg-white/5 p-4">
-            <div className="flex items-center gap-2 text-[#C6A98B]">
-              <Sparkles size={16} />
-              <span className="text-xs font-medium">Kalon Workspace</span>
+        <div className="mt-auto p-4">
+          <div className="mb-4 rounded-2xl border border-ivory/10 bg-ivory/5 p-4">
+            <div className="flex items-center gap-2 text-brass">
+              <Sparkles size={15} />
+              <span className="text-xs font-medium">Kalon Atelier</span>
             </div>
-
-            <p className="mt-2 text-xs leading-5 text-[#B9A99A]">
-              Manage your handmade store from one place.
+            <p className="mt-1.5 text-xs leading-5 text-linen/60">
+              Manage your handmade store from one calm workspace.
             </p>
           </div>
 
-          <a
-            href="/"
-            className="mb-2 flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#D7CCC1] hover:bg-white/10"
+          <Link
+            to="/"
+            className="mb-1.5 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm text-linen/80 transition hover:bg-ivory/10 hover:text-ivory"
           >
-            <Store size={18} />
+            <Store size={17} />
             View Storefront
-          </a>
+          </Link>
 
           <button
+            type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#D7CCC1] transition hover:bg-red-400/10 hover:text-red-300 disabled:opacity-50"
+            className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm text-linen/80 transition hover:bg-red-400/15 hover:text-red-300 disabled:opacity-50"
           >
-            <LogOut size={18} />
+            <LogOut size={17} />
             {loggingOut ? 'Signing out...' : 'Sign Out'}
           </button>
         </div>
       </aside>
 
-      {/* Right Content */}
-      <main className="min-h-screen lg:ml-65">
-
-        {/* Desktop Topbar */}
-        <header className="hidden items-center justify-between border-b border-[#EAE3D9] bg-[#FDFBF8] px-8 py-5 lg:flex xl:px-10">
+      {/* Main Content */}
+      <main className="min-h-screen lg:ml-64">
+        <header className="hidden items-center justify-between border-b border-linen/80 bg-ivory/90 px-8 py-4 backdrop-blur-sm lg:flex xl:px-10">
           <div>
-            <p className="text-xs text-[#93877D]">
+            <p className="text-[11px] uppercase tracking-[0.16em] text-taupe">
               Kalon Crochet / Workspace
             </p>
-
-            <h2 className="mt-1 text-lg font-medium">
+            <h2 className="mt-0.5 text-base font-semibold text-espresso">
               Admin Panel
             </h2>
           </div>
 
-          <span className="rounded-full border border-[#EAE3D9] bg-white px-4 py-2 text-xs text-[#74695F]">
+          <span className="rounded-full border border-linen bg-alabaster px-4 py-1.5 text-[11px] font-medium text-cocoa">
             Store Administrator
           </span>
         </header>
 
-        <div className="mx-auto max-w-375 px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
+        <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-7 lg:px-10 lg:py-9">
           <Outlet />
         </div>
-
       </main>
     </div>
   )

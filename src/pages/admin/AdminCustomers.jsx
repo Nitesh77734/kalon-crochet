@@ -70,7 +70,40 @@ function AdminCustomers() {
   }
 
   useEffect(() => {
-    fetchCustomers()
+    let active = true
+
+    supabase
+      .from('orders')
+      .select(`
+        id,
+        customer_name,
+        email,
+        phone,
+        address_line,
+        city,
+        state,
+        postal_code,
+        country,
+        total,
+        created_at,
+        status
+      `)
+      .order('created_at', { ascending: false })
+      .then(({ data, error: fetchError }) => {
+        if (!active) return
+        if (fetchError) {
+          setError(fetchError.message)
+          setOrders([])
+        } else {
+          setOrders(data || [])
+          setError('')
+        }
+        setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
   }, [])
 
   const customers = useMemo(() => {

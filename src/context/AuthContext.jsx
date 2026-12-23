@@ -1,41 +1,62 @@
-
-import { createContext, useContext, useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../services/supabase'
-
-const AuthContext = createContext(null)
+import { AuthContext } from './useAuth'
 
 export function AuthProvider({ children }) {
+  const [session, setSession] = useState(null)
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const eventReceivedRef = useRef(false)
 
   useEffect(() => {
     let mounted = true
-    let authEventReceived = false
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!mounted) return
 
-      authEventReceived = true
-      setUser(session?.user ?? null)
+      eventReceivedRef.current = true
+
+      if (event === 'SIGNED_OUT') {
+        setSession(null)
+        setUser(null)
+        setLoading(false)
+        return
+      }
+
+      if (nextSession?.user) {
+        setSession(nextSession)
+        setUser(nextSession.user)
+      } else if (event === 'INITIAL_SESSION') {
+        setSession(null)
+        setUser(null)
+      }
+
       setLoading(false)
     })
 
     const initializeSession = async () => {
-      const { data, error } = await supabase.auth.getSession()
+      try {
+        const { data, error } = await supabase.auth.getSession()
 
-      if (!mounted) return
+        if (!mounted) return
 
-      // Don't overwrite a newer auth event with an older session result.
-      if (!authEventReceived) {
-        if (!error) {
-          setUser(data.session?.user ?? null)
-        } else {
-          console.error('Session initialization error:', error.message)
+        // Never overwrite a newer auth event with an older getSession response
+        if (!eventReceivedRef.current) {
+          if (!error) {
+            setSession(data.session ?? null)
+            setUser(data.session?.user ?? null)
+          } else {
+            console.error('Session initialization error:', error.message)
+          }
+          setLoading(false)
         }
-
-        setLoading(false)
+      } catch (err) {
+        if (mounted && !eventReceivedRef.current) {
+          console.error('Session recovery error:', err)
+          setLoading(false)
+        }
       }
     }
 
@@ -59,6 +80,15 @@ export function AuthProvider({ children }) {
     })
 
     if (error) throw error
+
+    // Immediately sync state if a session was created (prevents redirect bounce)
+    if (data.session?.user) {
+      eventReceivedRef.current = true
+      setSession(data.session)
+      setUser(data.session.user)
+      setLoading(false)
+    }
+
     return data
   }
 
@@ -69,6 +99,15 @@ export function AuthProvider({ children }) {
     })
 
     if (error) throw error
+
+    // Immediately sync session & user so navigating to /account never bounces back to /login
+    if (data.session?.user) {
+      eventReceivedRef.current = true
+      setSession(data.session)
+      setUser(data.session.user)
+      setLoading(false)
+    }
+
     return data
   }
 
@@ -76,10 +115,14 @@ export function AuthProvider({ children }) {
     const { error } = await supabase.auth.signOut()
 
     if (error) throw error
+
+    setSession(null)
+    setUser(null)
   }
 
   const value = {
     user,
+    session,
     loading,
     signUp,
     signIn,
@@ -91,14 +134,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   )
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext)
-
-  if (!context) {
-    throw new Error('useAuth must be used inside AuthProvider')
-  }
-
-  return context
 }
