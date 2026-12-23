@@ -1,16 +1,84 @@
-# React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# Kalon Crochet
 
-Currently, two official plugins are available:
+A premium handmade crochet e-commerce store built with React, Tailwind CSS and Supabase.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## About
 
-## React Compiler
+Kalon Crochet is an online store focused on handmade crochet products, combining an elegant shopping experience with a simple and powerful admin dashboard.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Features
 
-## Expanding the ESLint configuration
+- Premium and responsive storefront
+- Product browsing and product details
+- Shopping cart and checkout
+- Customer authentication
+- Customer account and order history
+- Admin dashboard
+- Product and order management
+- Customer management
+- Inventory and analytics
+- Store settings and image management
+- Customer contact messages
+- Supabase database integration
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Tech Stack
+
+- React
+- Vite
+- Tailwind CSS
+- React Router
+- Supabase
+- Lucide React
+- JavaScript
+
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Nitesh77734/kalon-crochet.git
+```
+
+### 2. Open the project
+
+```bash
+cd kalon-crochet
+```
+
+### 3. Install dependencies
+
+```bash
+npm install
+```
+
+### 4. Configure environment variables
+
+Create a `.env` file in the project root:
+
+```env
+VITE_SUPABASE_URL=your_supabase_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
+
+Use your own Supabase project credentials.
+
+### 5. Start development server
+
+```bash
+npm run dev
+```
+
+## Project Status
+
+Currently under development. More features and improvements are coming.
+
+## Author
+
+Nitesh Kumar Tetarwal
+
+GitHub: [@Nitesh77734](https://github.com/Nitesh77734)
+
+---
+
+Made with care for handmade crochet lovers.
